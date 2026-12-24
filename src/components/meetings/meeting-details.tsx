@@ -4,7 +4,7 @@ import { Notice } from "@/components/ui/marks";
 import type { Meeting } from "@/data/meetings";
 import { clock, longDate } from "@/lib/format";
 
-export function MeetingDetails({ meeting }: { meeting: Meeting }) {
+export function MeetingDetails({ meeting, carriedOver }: { meeting: Meeting; carriedOver: string[] }) {
   const [reminded, setReminded] = useState(false);
   const noReply = meeting.invited - meeting.coming - meeting.cannot;
   const share = (people: number) => `${(people / meeting.invited) * 100}%`;
@@ -35,13 +35,18 @@ export function MeetingDetails({ meeting }: { meeting: Meeting }) {
           : `${meeting.coming} coming, ${meeting.cannot} cannot, ${noReply} no reply`}
       </p>
 
-      {meeting.agenda.length > 0 && (
+      {meeting.agenda.length + carriedOver.length > 0 && (
         <>
           <h3 className="title-3 mt-5">Agenda</h3>
           <ol className="mt-1.5 list-decimal pl-5.5">
             {meeting.agenda.map((item) => (
               <li key={item} className="py-0.75">
                 {item}
+              </li>
+            ))}
+            {carriedOver.map((item) => (
+              <li key={item} className="py-0.75">
+                {item} <span className="text-muted">(carried over)</span>
               </li>
             ))}
           </ol>

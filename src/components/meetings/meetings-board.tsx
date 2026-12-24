@@ -3,21 +3,26 @@
 import { useState } from "react";
 import { PageHeading } from "@/components/layout/page-heading";
 import { Button } from "@/components/ui/button";
-import { MEETINGS, NEXT_LEADERS_MEETING, type Meeting } from "@/data/meetings";
+import { DECISIONS, MEETINGS, NEXT_LEADERS_MEETING, type DecisionStatus, type Meeting } from "@/data/meetings";
 import { useReveal } from "@/lib/use-reveal";
 import { Calendar } from "./calendar";
+import { DecisionsTable } from "./decisions-table";
 import { MeetingDetails } from "./meeting-details";
 import { MeetingForm } from "./meeting-form";
 
-/** The calendar, and the meeting that is open beside it. */
+/** The calendar, the meeting that is open beside it, and the decisions that feed the next agenda. */
 export function MeetingsBoard() {
   const [added, setAdded] = useState<Meeting[]>([]);
   const [selectedId, setSelectedId] = useState(NEXT_LEADERS_MEETING);
   const [isAdding, setIsAdding] = useState(false);
+  const [statuses, setStatuses] = useState<Record<string, DecisionStatus>>(
+    Object.fromEntries(DECISIONS.map((decision) => [decision.id, decision.status])),
+  );
   const [panel, reveal] = useReveal<HTMLElement>();
 
   const meetings = [...MEETINGS, ...added];
   const selected = meetings.find((meeting) => meeting.id === selectedId) ?? meetings[0];
+  const carriedOver = DECISIONS.filter((decision) => statuses[decision.id] === "carry").map((decision) => decision.text);
 
   function open(id: string) {
     setSelectedId(id);
@@ -55,10 +60,16 @@ export function MeetingsBoard() {
           {isAdding ? (
             <MeetingForm onInvite={add} onCancel={() => setIsAdding(false)} />
           ) : (
-            <MeetingDetails key={selected.id} meeting={selected} />
+            <MeetingDetails
+              key={selected.id}
+              meeting={selected}
+              carriedOver={selected.id === NEXT_LEADERS_MEETING ? carriedOver : []}
+            />
           )}
         </section>
       </div>
+
+      <DecisionsTable statuses={statuses} onChange={(id, status) => setStatuses({ ...statuses, [id]: status })} />
     </>
   );
 }
