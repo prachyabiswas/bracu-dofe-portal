@@ -1,0 +1,50 @@
+/** What a participant sees after signing in. */
+export const ME = {
+  name: "Nafis Iqbal",
+  firstName: "Nafis",
+  group: "Bronze, Sangu group",
+  leader: "Farzana Haque",
+  weeksChecked: 11,
+  openWeek: 12,
+  logDue: "Monday 28 December",
+  activities: [
+    {
+      id: "skill",
+      section: "Skill",
+      activity: "video editing",
+      goal: "Make a five-minute film about life at TARC by week 26.",
+      question: "What did you do this week?",
+      started: "Cut the first two minutes and added sound",
+    },
+    {
+      id: "physical",
+      section: "Physical Recreation",
+      activity: "cricket",
+      goal: "Train twice a week and play one full match a month.",
+      question: "How often, and for how long?",
+      started: "",
+    },
+    {
+      id: "service",
+      section: "Voluntary Service",
+      activity: "clean-up team",
+      goal: "Lead one clean-up near Savar with ten volunteers.",
+      question: "Where did you help?",
+      started: "",
+    },
+  ],
+  meeting: { title: "Weekly check-in", when: "Wednesday 30 December, 5:00 PM", place: "TARC seminar room" },
+  messages: [
+    { subject: "TARC ছাড়ার আগে যা যা জমা দিতে হবে", from: "Farzana Haque, today" },
+    { subject: "Week 12 logs close on 28 December", from: "The Award office, yesterday" },
+    { subject: "How to get your service signed", from: "The Award office, 12 December" },
+  ],
+  ready: [
+    { text: "Consent form signed", done: true },
+    { text: "First aid session", done: true },
+    { text: "Working as a team", done: true },
+    { text: "Medical form", done: false },
+    { text: "Map and compass", done: false },
+    { text: "Tents and cooking", done: false },
+  ],
+};
