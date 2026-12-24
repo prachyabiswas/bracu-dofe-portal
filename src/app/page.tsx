@@ -1,3 +1,13 @@
+import { Hero } from "@/components/home/hero";
+import { PreviewStrip } from "@/components/layout/preview-strip";
+
 export default function HomePage() {
-  return <main className="p-8">The Award at BRAC University</main>;
+  return (
+    <>
+      <PreviewStrip />
+      <main id="main">
+        <Hero />
+      </main>
+    </>
+  );
 }
