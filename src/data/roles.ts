@@ -1,0 +1,32 @@
+export type RoleId = "office" | "leader" | "participant";
+
+export const ROLES: { id: RoleId; name: string; home: string; sees: string }[] = [
+  {
+    id: "office",
+    name: "Head and Co-Head",
+    home: "/overview",
+    sees: "Every group, leader, request, meeting and taka in the programme",
+  },
+  {
+    id: "leader",
+    name: "Award Leader",
+    home: "/my-group",
+    sees: "Your own 20 to 30 participants, their logs and their requests",
+  },
+  {
+    id: "participant",
+    name: "Participant",
+    home: "/my-award",
+    sees: "Your own record, this week's log and what is left",
+  },
+];
+
+/** Who may see and do what. The server has to check these again once there is a real sign-in. */
+export const PERMISSIONS = [
+  { what: "See a participant's record", participant: "Own", leader: "Own group", coHead: "Everyone", head: "Everyone", doctor: "No" },
+  { what: "Check weekly logs", participant: "No", leader: "Own group", coHead: "Any group", head: "Any group", doctor: "No" },
+  { what: "Send messages and set meetings", participant: "No", leader: "Own group", coHead: "Everyone", head: "Everyone", doctor: "No" },
+  { what: "Open medical notes", participant: "Own", leader: "No", coHead: "Yes, recorded", head: "Yes, recorded", doctor: "Yes, recorded" },
+  { what: "Approve spending", participant: "No", leader: "Can ask", coHead: "Yes", head: "Yes", doctor: "Can ask" },
+  { what: "Add leaders and change rules", participant: "No", leader: "No", coHead: "Yes", head: "Yes", doctor: "No" },
+];
