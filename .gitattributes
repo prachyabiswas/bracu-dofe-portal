@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.webp binary
+
+# Written by tools/landscape/generate.py
+src/components/landscape/geometry.ts linguist-generated
