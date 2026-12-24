@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { CampDays } from "@/components/journey/camp-days";
 import { ChaseList } from "@/components/journey/chase-list";
+import { Crew } from "@/components/journey/crew";
 import { Readiness } from "@/components/journey/readiness";
+import { RollCall } from "@/components/journey/roll-call";
 import { CAMP_LIGHTS } from "@/components/landscape/geometry";
 import { Landscape } from "@/components/landscape/landscape";
 import { JOURNEY } from "@/data/journey";
@@ -33,6 +36,11 @@ export default function JourneyPage() {
         <div className="flex flex-wrap items-start gap-6">
           <Readiness />
           <ChaseList />
+        </div>
+        <CampDays />
+        <div className="mt-8 flex flex-wrap items-stretch gap-6">
+          <RollCall />
+          <Crew />
         </div>
       </div>
     </main>
