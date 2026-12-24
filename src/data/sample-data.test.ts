@@ -1,0 +1,78 @@
+import { describe, expect, it } from "vitest";
+import { CREW, JOURNEY, MEDICAL_NOTES, TO_CHASE } from "@/data/journey";
+import { INVITE_LISTS, MEETINGS } from "@/data/meetings";
+import { SENT_MESSAGES } from "@/data/messages";
+import { COMING_UP, TO_CHECK_ON } from "@/data/overview";
+import { MATI_TA_BATCH, TARC } from "@/data/programme";
+import { RECORDS } from "@/data/records";
+import { REPORTS } from "@/data/reports";
+import { REQUESTS } from "@/data/requests";
+import { SANGU_LOGS, SANGU_PEOPLE } from "@/data/sangu";
+import { programmeTotals } from "@/lib/programme";
+import { countPeople, weeksChecked } from "@/lib/progress";
+
+/** The pages tell one story, so the same number must not have two values. */
+describe("the sample data agrees with itself", () => {
+  const totals = programmeTotals();
+
+  it("adds up to 408 participants in 16 groups", () => {
+    expect(totals).toMatchObject({ tarc: 199, matiTa: 163, silver: 46, everyone: 408, groups: 16 });
+  });
+
+  it("shows the same Sangu group to its leader and to the Head", () => {
+    const sangu = TARC.groups.find((group) => group.name === "Sangu")!;
+    expect(SANGU_PEOPLE).toHaveLength(countPeople(sangu.weeks));
+    for (const [checked, people] of sangu.weeks) {
+      expect(SANGU_PEOPLE.filter((person) => weeksChecked(person.weeks) === checked)).toHaveLength(people);
+    }
+    expect(SANGU_LOGS).toHaveLength(sangu.logsToCheck);
+    expect(SANGU_LOGS.map((log) => log.name).sort()).toEqual(
+      SANGU_PEOPLE.filter((person) => person.weeks.includes("h")).map((person) => person.name).sort(),
+    );
+  });
+
+  it("shows a participant's record with the weeks that the leader sees", () => {
+    for (const record of RECORDS) {
+      const person = SANGU_PEOPLE.find((item) => item.name === record.name)!;
+      expect(record.weeksChecked).toBe(weeksChecked(person.weeks));
+      expect(REQUESTS.some((request) => request.id === record.requestId)).toBe(true);
+    }
+  });
+
+  it("knows a group for everyone it wants to check on", () => {
+    for (const person of TO_CHECK_ON) {
+      const group = TARC.groups.find((item) => item.name === person.group)!;
+      expect(group.weeks.some(([checked]) => checked === person.weeks), person.name).toBe(true);
+    }
+  });
+
+  it("chases exactly those who cannot travel yet", () => {
+    expect(TO_CHASE).toHaveLength(MATI_TA_BATCH.needForm + MATI_TA_BATCH.needWeeks);
+    expect(TO_CHASE.filter((person) => person.missing.startsWith("Week"))).toHaveLength(MATI_TA_BATCH.needWeeks);
+    expect(totals.matiTa - MATI_TA_BATCH.needWeeks).toBe(JOURNEY.weeksComplete);
+    const missing = (form: string) => TO_CHASE.filter((person) => person.missing === form).length;
+    expect(JOURNEY.weeksComplete - missing("Consent form")).toBe(JOURNEY.consentForms);
+    expect(JOURNEY.weeksComplete - missing("Medical form")).toBe(JOURNEY.medicalForms);
+  });
+
+  it("books a seat for everyone on the journey", () => {
+    const seats = CREW.reduce((sum, crew) => sum + crew.people, 0);
+    expect(CREW[0].people).toBe(MATI_TA_BATCH.cleared);
+    expect(MEETINGS.filter((meeting) => meeting.camp).every((meeting) => meeting.invited === seats)).toBe(true);
+    expect(MEDICAL_NOTES.reduce((sum, note) => sum + note.people, 0)).toBeLessThan(seats);
+    expect(COMING_UP.some((event) => event.detail.includes(`${seats - MATI_TA_BATCH.cleared} staff`))).toBe(true);
+  });
+
+  it("never has more replies, or more readers, than people", () => {
+    for (const meeting of MEETINGS) expect(meeting.coming + meeting.cannot).toBeLessThanOrEqual(meeting.invited);
+    for (const message of SENT_MESSAGES) expect(message.opened).toBeLessThanOrEqual(message.people);
+    expect(INVITE_LISTS.find((list) => list.id === "teesta")?.people).toBe(27);
+  });
+
+  it("puts the same totals in the reports", () => {
+    const report = (id: string) => REPORTS.find((item) => item.id === id)!.rows.at(-1);
+    expect(report("semester-report")).toEqual(["Total", "408", "16"]);
+    expect(report("journey-list")).toEqual(["Total", "165", ""]);
+    expect(report("finance-statement")).toEqual(["Total", "৳9,00,000", "৳4,12,000"]);
+  });
+});
