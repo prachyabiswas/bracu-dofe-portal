@@ -111,3 +111,59 @@ Seven questions are only for the Head and the Co-Head to answer. They are in a d
 - **A connection to the Google Calendar API.** A link adds a meeting to a person's own calendar, and the replies stay on the website.
 - **A second Online Record Book.** See decision 10.
 - **A place for medical details in the pilot.** The pages ask people not to write them.
+
+## The 31 changes
+
+They come from the review of this project in December 2026, and they keep the numbers they had there.
+
+Round 1 has five parts:
+
+| Part | What | Status |
+| --- | --- | --- |
+| 1 | This file, `CLAUDE.md` and the questions for the Award office | Done |
+| 2 | Requests, money and numbers | To do |
+| 3 | The weekly log | To do |
+| 4 | One door to the data | To do |
+| 5 | What people see | To do |
+
+In the table below, "Part 2" to "Part 5" means still to do in that part, and it becomes "Done" when the part is finished. "Next round" needs real sign-in, a database, email or uploads. "No date yet" is worth doing, and "Later" can wait until after the pilot.
+
+| No. | Change | Status |
+| --- | --- | --- |
+| 1 | The site is the working record beside the official one. Each Silver record shows its Online Record Book ID and whether the two match | Part 5 |
+| 2 | One row for one person, one section and one week, with date, minutes and status | Part 3 |
+| 3 | One door to the data on the server, which says no unless a rule allows it. The database checks again | Part 4. The second check: next round |
+| 4 | The assessor is a real role: agrees the goal at the start, signs off the section at the end | Part 5, as a preview. Links by email: next round |
+| 5 | Sign-in with BRACU Google, or a code by email. The role comes from the office's list. The Head and the Co-Head use a second step | Next round |
+| 6 | A copy of the database and the files every day, in a separate account, and one real restore before the pilot | Next round |
+| 7 | The web address and every account belong to the University, with at least two administrators | Waits for the Award office |
+| 8 | No medical details in the pilot, and a hint where people write | Part 5 |
+| 9 | Every handover of a request is its own entry, and the clock starts again each time, for the leader and for the office | Part 2 |
+| 10 | "Not handed in" and "waiting for the leader" are two separate numbers | Part 2 |
+| 11 | A quick weekly log: buttons for 30, 60 and 90 minutes, a draft that survives a lost signal, and "Same as last week" | Part 3. Timing it with five people: before the pilot |
+| 12 | Addresses use a random ID instead of a name | Part 4 |
+| 13 | Photos are made smaller on the phone, lose their location and stay private | Next round |
+| 14 | The server writes the activity log in the same step as the change, and a copy goes out every day | Part 5 for the wording. The log itself: next round |
+| 15 | Tests in which every role tries to open what it must not see. GitHub runs the check on every push | Part 4. A test by someone outside the team: before the pilot |
+| 16 | A privacy page and a consent text | Part 5, as a draft. Waits for the Award office after that |
+| 17 | Text in an Excel download never runs as a formula | Part 2 |
+| 18 | Email comes from one BRACU address, and the page counts "I have read this" instead of "Opened" | Part 5 for the count. Real email: next round |
+| 19 | An "Add to Google Calendar" link on every meeting | Part 5 |
+| 20 | A substitute for a leader who is away, with dates. The dates of each leader's training and Code of Conduct | No date yet |
+| 21 | A roll call that works without a signal, with a list on paper as well | Before the camp |
+| 22 | A page for the camp doctor with names and what to do, recorded each time it is opened, and an incident form | Before the camp |
+| 23 | Search on the server, and a test of the Head's 15 usual questions in three clicks | No date yet |
+| 24 | A button for Bangla and English, on the participant's pages first | No date yet |
+| 25 | Limits for speed and accessibility as tests, and one tester who uses a screen reader | No date yet |
+| 26 | A monthly comparison with the Online Record Book by a Python script | No date yet |
+| 27 | A warning when somebody cannot finish before their 25th birthday | No date yet |
+| 28 | Nobody approves their own expense, and going over a budget needs both the Head and the Co-Head | Part 2 |
+| 29 | A short design, a page on what to do when something breaks, and a handover test every semester | Started in Part 1. The rest: no date yet |
+| 30 | Gold with its Residential Project, and notifications on the phone | Later |
+| 31 | An analysis without names of the weeks in which people drop out | Later |
+
+## Later
+
+New ideas go here first, with a date and one sentence on why. They do not go straight into the parts above.
+
+Nothing yet.
