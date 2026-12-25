@@ -9,25 +9,25 @@ How this website is built, why it is built that way, and what changes next. The 
 ```mermaid
 %%{init: {"flowchart": {"nodeSpacing": 20, "rankSpacing": 38, "subGraphTitleMargin": {"top": 6, "bottom": 8}}}}%%
 flowchart TB
-  people["<b>Head, Co-Head,<br/>Award Leader,<br/>participant</b><br/><i>works today</i>"]:::today
+  people["<b>Head, Co-Head<br/>Award Leader<br/>Participant</b><br/><i>works today</i>"]:::today
   assessor["<b>Assessor</b><br/><i>round 1,<br/>a preview</i>"]:::round
-  doctor["<b>Camp doctor</b><br/><i>before the camp</i>"]:::missing
+  doctor["<b>Camp doctor</b><br/><i>before the<br/>camp</i>"]:::missing
 
-  pages["<b>13 pages</b><br/>on a phone or a computer<br/><i>works today</i>"]:::today
+  pages["<b>13 pages</b><br/>on a phone<br/>or a computer<br/><i>works today</i>"]:::today
 
   subgraph door["<b>One server door</b>, <i>round 1</i>"]
     direction LR
-    signin["<b>Who is asking?</b><br/>Google, or a code<br/>by email<br/><i>next round</i>"]:::missing
-    rules["<b>May they see it?</b><br/>the rules,<br/>with tests<br/><i>round 1</i>"]:::round
+    signin["<b>Who is asking?</b><br/>Google, or a<br/>code by email<br/><i>next round</i>"]:::missing
+    rules["<b>May they?</b><br/>the rules,<br/>with tests<br/><i>round 1</i>"]:::round
     signin --> rules
   end
 
-  files[("<b>Private files</b><br/>receipts, photos<br/><i>next round</i>")]:::missing
-  database[("<b>Database</b><br/>records, requests,<br/>activity log, timer<br/><i>next round</i>")]:::missing
+  files[("<b>Private files</b><br/>receipts,<br/>photos<br/><i>next round</i>")]:::missing
+  database[("<b>Database</b><br/>records, log,<br/>requests, timer<br/><i>next round</i>")]:::missing
   email["<b>Email</b><br/><i>next round</i>"]:::missing
 
   copy[("<b>Daily copy</b><br/>kept by<br/>someone else<br/><i>next round</i>")]:::missing
-  orb["<b>Online Record Book</b><br/>the official record,<br/>not ours"]:::outside
+  orb["<b>Online<br/>Record Book</b><br/>official, and<br/>compared<br/>with ours"]:::outside
 
   people --> pages
   assessor --> pages
@@ -38,7 +38,7 @@ flowchart TB
   door -.-> email
   files -.-> copy
   database -.-> copy
-  database -. "compared" .- orb
+  database -.- orb
 
   classDef today fill:#dceee8,stroke:#1f7a66,color:#0b4539
   classDef round fill:#fff1cc,stroke:#b27d00,color:#3d2c00
