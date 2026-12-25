@@ -32,7 +32,7 @@ src/app/             One folder for each address
   (office)/          The pages of the Head and the Co-Head, which share a header
 src/components/      The parts of each page, in a folder named after it
   ui/                Buttons, fields, tables, pills and week marks. Look here first
-src/data/            The sample data
+src/data/            The sample data, and in settings.ts what the office can change
 src/lib/             The rules, each with its test beside it
 docs/                The architecture, and the screenshots for the README
 tools/landscape/     Draws the hills. Run it to change geometry.ts, never edit that file by hand
@@ -60,6 +60,7 @@ Part 4 of round 1 adds one more: no page or component reads `src/data` itself. I
 - Change an old test only when its rule has changed, and say so.
 - Never skip or delete a test to make the check pass.
 - `src/data/sample-data.test.ts` checks that the sample data agrees with itself. If it fails, look at the data first.
+- `src/data/cases.test.ts` tells the rules as cases on the sample day. Read it to see what the site has to do.
 
 ## Rules for words
 
