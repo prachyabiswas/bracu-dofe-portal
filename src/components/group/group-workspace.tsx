@@ -80,38 +80,40 @@ export function GroupWorkspace() {
         </div>
       </header>
 
-      <section className="border-t border-dawn-line bg-dawn text-white">
-        <div className="wrap flex flex-wrap items-end justify-between gap-x-10 gap-y-4.5 py-6.5">
-          <div>
-            <h1 className="title-1">{SANGU.name} group</h1>
-            <p className="mt-1.5 text-lead text-dawn-text">
-              Bronze at TARC, end of week {TARC.weekNow} of {TARC.lastWeek}
-            </p>
+      <main id="main">
+        <section className="border-t border-dawn-line bg-dawn text-white">
+          <div className="wrap flex flex-wrap items-end justify-between gap-x-10 gap-y-4.5 py-6.5">
+            <div>
+              <h1 className="title-1">{SANGU.name} group</h1>
+              <p className="mt-1.5 text-lead text-dawn-text">
+                Bronze at TARC, end of week {TARC.weekNow} of {TARC.lastWeek}
+              </p>
+            </div>
+            <dl className="flex flex-wrap gap-x-9 gap-y-2.5 phone:gap-x-6">
+              {figures.map((figure) => (
+                <div key={figure.label} className="flex flex-col-reverse">
+                  <dt className="mt-1 text-dawn-text">{figure.label}</dt>
+                  <dd className="figure text-[32px]">{figure.value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <dl className="flex flex-wrap gap-x-9 gap-y-2.5 phone:gap-x-6">
-            {figures.map((figure) => (
-              <div key={figure.label} className="flex flex-col-reverse">
-                <dt className="mt-1 text-dawn-text">{figure.label}</dt>
-                <dd className="figure text-[32px]">{figure.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
+        </section>
 
-      <main id="main" className="wrap pt-7">
-        {tab === "people" && <PeopleTab people={people} />}
-        {tab === "logs" && (
-          <LogsToCheck logs={openLogs} onAnswer={(name, answer) => setLogs({ ...logs, [name]: answer })} />
-        )}
-        {tab === "requests" && (
-          <GroupRequests
-            requests={requests}
-            answers={answers}
-            onAnswer={(id, answer) => setAnswers({ ...answers, [id]: answer })}
-          />
-        )}
-        {tab === "write" && <WriteToGroup people={people.length} />}
+        <div className="wrap pt-7">
+          {tab === "people" && <PeopleTab people={people} />}
+          {tab === "logs" && (
+            <LogsToCheck logs={openLogs} onAnswer={(name, answer) => setLogs({ ...logs, [name]: answer })} />
+          )}
+          {tab === "requests" && (
+            <GroupRequests
+              requests={requests}
+              answers={answers}
+              onAnswer={(id, answer) => setAnswers({ ...answers, [id]: answer })}
+            />
+          )}
+          {tab === "write" && <WriteToGroup people={people.length} />}
+        </div>
       </main>
     </>
   );

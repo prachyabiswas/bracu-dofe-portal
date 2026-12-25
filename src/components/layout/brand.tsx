@@ -19,15 +19,13 @@ export function HillMark({ className = "h-8 w-10", hill = "fill-white" }: { clas
 
 export function Brand({ onSky = false }: { onSky?: boolean }) {
   return (
-    <Link
-      href="/"
-      aria-label="The Award at BRAC University, public home page"
-      className={`inline-flex min-h-11 items-center gap-3 ${onSky ? "text-day-ink" : "text-white"}`}
-    >
+    <Link href="/" className={`inline-flex min-h-11 items-center gap-3 ${onSky ? "text-day-ink" : "text-white"}`}>
       <HillMark />
       <span>
         <span className="block font-head text-lg leading-[1.1] font-bold">The Award</span>
-        <span className={`block text-xs ${onSky ? "text-day-text" : "text-dawn-text"}`}>BRAC University</span>
+        <span className={`block text-xs ${onSky ? "text-day-text" : "text-dawn-text"}`}>
+          BRAC University<span className="sr-only">, public home page</span>
+        </span>
       </span>
     </Link>
   );

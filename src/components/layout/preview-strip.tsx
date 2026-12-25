@@ -4,7 +4,10 @@ import { ROLES, type RoleId } from "@/data/roles";
 /** Says on every page that this is a proposal, and lets a visitor see it with other eyes. */
 export function PreviewStrip({ role }: { role?: RoleId }) {
   return (
-    <div className={`text-note print:hidden ${role ? "bg-dawn-dark text-dawn-text" : "bg-deep-dark text-deep-text"}`}>
+    <aside
+      aria-label="About this preview"
+      className={`text-note print:hidden ${role ? "bg-dawn-dark text-dawn-text" : "bg-deep-dark text-deep-text"}`}
+    >
       <a
         href="#main"
         className="absolute -top-20 left-4 z-20 rounded-md bg-white px-4 py-3 font-semibold text-blue-ink focus:top-3"
@@ -31,6 +34,6 @@ export function PreviewStrip({ role }: { role?: RoleId }) {
           ))}
         </nav>
       </div>
-    </div>
+    </aside>
   );
 }
