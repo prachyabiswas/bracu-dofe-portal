@@ -5,7 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Field, FormError, Input, Select, Textarea } from "@/components/ui/field";
 import { Notice } from "@/components/ui/marks";
 import { ME } from "@/data/my-award";
+import { TODAY } from "@/data/programme";
+import { REQUEST_RULES } from "@/data/settings";
+import { longDate } from "@/lib/format";
+import { afterWorkingDays } from "@/lib/working-days";
 
+const GOES_UP = afterWorkingDays(TODAY, REQUEST_RULES.leaderDays, REQUEST_RULES.daysOff);
 const EMPTY = { section: ME.activities[1].section, instead: "", why: "" };
 
 /** Asks the Award Leader for a different activity. The current one goes on until there is an answer. */
@@ -72,7 +77,8 @@ export function ChangeRequest() {
           <strong className="block font-bold">
             {sent.section}: {sent.instead}
           </strong>
-          With {ME.leader}. Keep going with your current activity until there is an answer.
+          With {ME.leader}. Without an answer it goes up to the Award office on {longDate(GOES_UP)}. Keep going with your
+          current activity until then.
         </Notice>
       )}
     </div>

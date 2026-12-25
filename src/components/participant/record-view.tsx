@@ -60,7 +60,7 @@ export function RecordView({ record }: { record: ParticipantRecord }) {
 
       {open && (
         <div className="mt-5.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-card border border-lamp-line bg-lamp-soft px-5.5 py-4 text-lamp-dark">
-          <p>
+          <p className="flex-[1_1_300px]">
             <strong className="font-bold">Asked for a change: {open.request.short.toLowerCase()}.</strong>{" "}
             {whereIs(open.request, open.standing)}
           </p>
