@@ -61,6 +61,15 @@ describe("the sample data agrees with itself", () => {
     }
   });
 
+  it("names the same weeks in a request as in the leader's list", () => {
+    const mine = REQUESTS.filter((request) => request.group.includes("Sangu"));
+    expect(mine).toHaveLength(2);
+    for (const request of mine) {
+      const { checked, notHandedIn } = countWeeks(SANGU_PEOPLE.find((person) => person.name === request.name)!.weeks);
+      expect(request.record).toContain(`${checked} of ${TARC.weekNow} weeks checked, ${notHandedIn} not handed in`);
+    }
+  });
+
   it("counts every yes to an expense, the oldest first", () => {
     const days = APPROVALS.map((approval) => approval.on);
     expect(days).toEqual([...days].sort());

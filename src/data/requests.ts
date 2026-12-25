@@ -24,7 +24,7 @@ export const REQUESTS: AwardRequest[] = [
     from: "Teesta group, with Kamrul Hasan",
     to: "Halda group, with Mehedi Hasan",
     why: "My roommate and our service project are both in Halda. My logs in Teesta have not been checked for two weeks.",
-    record: "10 of 12 weeks checked, 2 handed in and waiting. Halda has 23 participants, so there is room.",
+    record: "10 of 12 weeks checked, 2 waiting for the leader. Halda has 23 participants, so there is room.",
     handovers: [{ by: "participant", did: "asked", on: "2026-12-20" }],
   },
   {
@@ -63,7 +63,7 @@ export const REQUESTS: AwardRequest[] = [
     from: "Gym, three times a week",
     to: "Brisk walking, five times a week, 30 minutes",
     why: "My gym membership has ended and weights strain my knee. I can walk every day around the campus.",
-    record: "8 of 12 weeks checked. No log since her membership ended in week 8.",
+    record: "8 of 12 weeks checked, 4 not handed in. No log since her membership ended in week 8.",
     handovers: [{ by: "participant", did: "asked", on: "2026-12-23" }],
   },
   {
@@ -78,7 +78,7 @@ export const REQUESTS: AwardRequest[] = [
     from: "Guitar",
     to: "Python basics, free online course",
     why: "I left my guitar at home and cannot practise here. I can follow the course on my laptop every evening.",
-    record: "7 of 12 weeks checked.",
+    record: "7 of 12 weeks checked, 5 not handed in.",
     handovers: [{ by: "participant", did: "asked", on: "2026-12-24" }],
   },
   {
@@ -92,7 +92,7 @@ export const REQUESTS: AwardRequest[] = [
     from: "Weekly logs, week 5 checked last",
     to: "A pause until 10 January, then an extra month at the end",
     why: "I was ill in November and I am still catching up with classes.",
-    record: "5 of 12 weeks checked. A medical note is on file, open to the camp doctor, Head and Co-Head only.",
+    record: "5 of 12 weeks checked, 7 not handed in. A medical note is on file, open to the camp doctor, Head and Co-Head only.",
     handovers: [{ by: "participant", did: "asked", on: "2026-12-23" }],
   },
   {
