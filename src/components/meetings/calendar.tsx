@@ -1,6 +1,8 @@
 import { Tick } from "@/components/ui/marks";
 import { CALENDAR_DAYS, CALENDAR_START, type Meeting } from "@/data/meetings";
+import { DAYS_OFF } from "@/data/settings";
 import { addDays, clock, dayAndMonth, month, parseDate, weekday } from "@/lib/format";
+import { isWorkingDay } from "@/lib/working-days";
 
 type Props = { meetings: Meeting[]; selectedId?: string; onSelect: (id: string) => void };
 
@@ -39,11 +41,11 @@ export function Calendar({ meetings, selectedId, onSelect }: Props) {
             {DAYS.map((day, i) => {
               const today = meetings.filter((meeting) => meeting.date === day).sort((a, b) => a.time.localeCompare(b.time));
               const date = parseDate(day).getUTCDate();
-              const isWeekend = parseDate(day).getUTCDay() > 4;
+              const isDayOff = !isWorkingDay(day, DAYS_OFF);
               return (
                 <li
                   key={day}
-                  className={`border-b border-line md:min-h-26 md:border-r md:p-1.5 ${isWeekend ? "md:bg-ground" : ""} ${today.length ? "phone:flex phone:gap-3.5 phone:py-2" : "phone:hidden"}`}
+                  className={`border-b border-line md:min-h-26 md:border-r md:p-1.5 ${isDayOff ? "md:bg-ground" : ""} ${today.length ? "phone:flex phone:gap-3.5 phone:py-2" : "phone:hidden"}`}
                 >
                   <span className="block px-0.5 pb-1 text-note font-semibold text-muted phone:w-21 phone:shrink-0 phone:pt-3">
                     <span className="md:hidden">{weekday(day).slice(0, 3)} </span>

@@ -2,7 +2,8 @@ const MONTHS = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
 ];
-const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
+export type Weekday = (typeof WEEKDAYS)[number];
 const DAY = 86_400_000;
 
 /** Dates are plain "2026-12-24" text, read as UTC so that no time zone can move them to another day. */
@@ -18,7 +19,7 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((parseDate(to).getTime() - parseDate(from).getTime()) / DAY);
 }
 
-export function weekday(iso: string): string {
+export function weekday(iso: string): Weekday {
   return WEEKDAYS[parseDate(iso).getUTCDay()];
 }
 
