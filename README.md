@@ -6,7 +6,7 @@ A proposal for one website that runs The Duke of Edinburgh's International Award
 
 > **Status:** a working front end with sample data. You can use all 13 pages in the browser, but nothing is saved yet. Sign-in, the database, email and Google Calendar come next.
 >
-> **Unofficial:** this is a student's proposal. It is not a website of BRAC University or of the International Award, and it uses no logos. Every participant, leader, date and amount in it is invented.
+> **Unofficial:** this is a student's proposal. It is not a website of BRAC University or of the International Award, and it uses no logos. The participants, leaders, groups, amounts and dates on the working pages are invented. The facts about the Award on the home page are real, and their [sources](#sources) are listed below.
 
 ## Why
 
