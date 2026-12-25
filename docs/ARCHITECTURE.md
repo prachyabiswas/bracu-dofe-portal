@@ -86,7 +86,7 @@ The site may move to a server at BRAC University one day. These habits keep that
 
 ## Settings the office can change
 
-These answers are settled. Each one is a setting, so the office can change it later without new code. From Part 2 on they live in one file with sample values, and in the database after that.
+These answers are settled. Each one is a setting, so the office can change it later without new code. Its sample value goes into `src/data/settings.ts` in the part that builds it, and moves to the database after round 1.
 
 | Setting | Value now |
 | --- | --- |
@@ -121,7 +121,7 @@ Round 1 has five parts:
 | Part | What | Status |
 | --- | --- | --- |
 | 1 | This file, `CLAUDE.md` and the questions for the Award office | Done |
-| 2 | Requests, money and numbers | To do |
+| 2 | Requests, money and numbers | Done |
 | 3 | The weekly log | To do |
 | 4 | One door to the data | To do |
 | 5 | What people see | To do |
@@ -138,15 +138,15 @@ In the table below, "Part 2" to "Part 5" means still to do in that part, and it 
 | 6 | A copy of the database and the files every day, in a separate account, and one real restore before the pilot | Next round |
 | 7 | The web address and every account belong to the University, with at least two administrators | Waits for the Award office |
 | 8 | No medical details in the pilot, and a hint where people write | Part 5 |
-| 9 | Every handover of a request is its own entry, and the clock starts again each time, for the leader and for the office | Part 2 |
-| 10 | "Not handed in" and "waiting for the leader" are two separate numbers | Part 2 |
+| 9 | Every handover of a request is its own entry, and the clock starts again each time, for the leader and for the office | Done |
+| 10 | "Not handed in" and "waiting for the leader" are two separate numbers | Done |
 | 11 | A quick weekly log: buttons for 30, 60 and 90 minutes, a draft that survives a lost signal, and "Same as last week" | Part 3. Timing it with five people: before the pilot |
 | 12 | Addresses use a random ID instead of a name | Part 4 |
 | 13 | Photos are made smaller on the phone, lose their location and stay private | Next round |
 | 14 | The server writes the activity log in the same step as the change, and a copy goes out every day | Part 5 for the wording. The log itself: next round |
 | 15 | Tests in which every role tries to open what it must not see. GitHub runs the check on every push | Part 4. A test by someone outside the team: before the pilot |
 | 16 | A privacy page and a consent text | Part 5, as a draft. Waits for the Award office after that |
-| 17 | Text in an Excel download never runs as a formula | Part 2 |
+| 17 | Text in an Excel download never runs as a formula | Done |
 | 18 | Email comes from one BRACU address, and the page counts "I have read this" instead of "Opened" | Part 5 for the count. Real email: next round |
 | 19 | An "Add to Google Calendar" link on every meeting | Part 5 |
 | 20 | A substitute for a leader who is away, with dates. The dates of each leader's training and Code of Conduct | No date yet |
@@ -157,7 +157,7 @@ In the table below, "Part 2" to "Part 5" means still to do in that part, and it 
 | 25 | Limits for speed and accessibility as tests, and one tester who uses a screen reader | No date yet |
 | 26 | A monthly comparison with the Online Record Book by a Python script | No date yet |
 | 27 | A warning when somebody cannot finish before their 25th birthday | No date yet |
-| 28 | Nobody approves their own expense, and going over a budget needs both the Head and the Co-Head | Part 2 |
+| 28 | Nobody approves their own expense, and going over a budget needs both the Head and the Co-Head | Done |
 | 29 | A short design, a page on what to do when something breaks, and a handover test every semester | Started in Part 1. The rest: no date yet |
 | 30 | Gold with its Residential Project, and notifications on the phone | Later |
 | 31 | An analysis without names of the weeks in which people drop out | Later |
@@ -166,4 +166,7 @@ In the table below, "Part 2" to "Part 5" means still to do in that part, and it 
 
 New ideas go here first, with a date and one sentence on why. They do not go straight into the parts above.
 
-Nothing yet.
+- **A setting for when somebody is behind** (25 December 2026). Now it is two weeks or more that are not handed in, and the office may want to hear sooner.
+- **Raising a budget needs both as well** (25 December 2026). Otherwise one person could raise the budget first and then approve the expense alone.
+- **A third person for one case** (25 December 2026). When the Head or the Co-Head asks for something that goes over a budget, nobody is left who may give the second approval.
+- **A real Excel file instead of a CSV file** (25 December 2026). Its columns and its text would be safe in every language of Excel.
