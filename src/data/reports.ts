@@ -1,8 +1,8 @@
-import { BUDGET, EXPENSES } from "@/data/finance";
+import { BUDGET, EXPENSES, REVIEWS } from "@/data/finance";
 import { CREW } from "@/data/journey";
 import { MATI_TA_BATCH, SILVER, TARC } from "@/data/programme";
-import { moneyFor, moneyForAll } from "@/lib/finance";
-import { taka } from "@/lib/format";
+import { approvedIn, moneyFor, moneyForAll } from "@/lib/finance";
+import { plural, taka } from "@/lib/format";
 import { programmeTotals } from "@/lib/programme";
 import { countUnchecked } from "@/lib/progress";
 
@@ -17,7 +17,8 @@ export type Report = {
 };
 
 const totals = programmeTotals();
-const isApproved = (expense: { approvedBy?: string }) => Boolean(expense.approvedBy);
+const isApproved = approvedIn(REVIEWS);
+const stillWaiting = EXPENSES.filter((expense) => !isApproved(expense)).length;
 const money = moneyForAll(BUDGET, EXPENSES, isApproved);
 const travelling = CREW.reduce((sum, crew) => sum + crew.people, 0);
 
@@ -90,7 +91,7 @@ export const REPORTS: Report[] = [
       ]),
       ["Total", taka(money.budget), taka(money.approved)],
     ],
-    note: `Two expenses, ${taka(money.waiting)} together, are still waiting.`,
+    note: `Still waiting: ${plural(stillWaiting, "expense")}, ${taka(money.waiting)} together.`,
   },
   {
     id: "leader-summary",

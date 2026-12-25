@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { APPROVALS, BUDGET, EXPENSES, REVIEWS } from "@/data/finance";
 import { AUDIENCES } from "@/data/messages";
 import { TARC, TODAY } from "@/data/programme";
 import { REQUESTS, REQUESTS_TODAY } from "@/data/requests";
 import { SIGNED_IN } from "@/data/roles";
-import { REQUEST_RULES } from "@/data/settings";
+import { EXPENSE_RULES, REQUEST_RULES } from "@/data/settings";
 import { reach } from "@/lib/audience";
+import { approvedIn, moneyFor, moneyForAll, reviewExpenses, type Approval } from "@/lib/finance";
 import { countBehind, countPeople, countUnchecked } from "@/lib/progress";
 import { decisionOf, standingOf, stepsOf, withStep, type AwardRequest, type Handover } from "@/lib/requests";
 
@@ -109,5 +111,49 @@ describe("5. The 72 unchecked weeks of Teesta", () => {
     expect(behind("tarc")).toBe(23);
     expect(countBehind(others, TARC.weekNow)).toBe(23);
     expect(behind("leaders")).toBe(0);
+  });
+});
+
+/** The expenses after one more yes, or two, today. */
+const afterYes = (...more: Omit<Approval, "on">[]) => {
+  const today = more.map((approval) => ({ ...approval, on: TODAY }));
+  return reviewExpenses(EXPENSES, [...APPROVALS, ...today], BUDGET, EXPENSE_RULES);
+};
+
+describe("6. The ৳22,500 for saplings", () => {
+  const service = BUDGET.find((event) => event.id === "service")!;
+
+  it("takes Service days ৳3,500 over its budget", () => {
+    expect(REVIEWS.saplings).toMatchObject({ state: "waiting", over: 3_500, needsBoth: true, waitsFor: ["Head", "Co-Head"] });
+  });
+
+  it("waits for the Co-Head after the Head approves it, and does not count as approved yet", () => {
+    const reviews = afterYes({ expenseId: "saplings", by: "Head" });
+    expect(reviews.saplings).toMatchObject({ state: "waiting", waitsFor: ["Co-Head"] });
+    expect(moneyFor(service, EXPENSES, approvedIn(reviews))).toMatchObject({ approved: 41_000, waiting: 22_500, over: 0 });
+    expect(moneyForAll(BUDGET, EXPENSES, approvedIn(reviews)).approved).toBe(412_000);
+  });
+
+  it("counts when the Co-Head has approved it too", () => {
+    const reviews = afterYes({ expenseId: "saplings", by: "Head" }, { expenseId: "saplings", by: "Co-Head" });
+    expect(reviews.saplings.state).toBe("approved");
+    expect(moneyFor(service, EXPENSES, approvedIn(reviews))).toMatchObject({ approved: 63_500, waiting: 0, over: 3_500 });
+  });
+});
+
+describe("7. An expense that the Head asked for", () => {
+  const own = EXPENSES.filter((expense) => expense.askedBy === "Head");
+
+  it("is in the sample, and waits for the Co-Head only", () => {
+    expect(own.map((expense) => expense.id)).toEqual(["backdrop"]);
+    expect(REVIEWS.backdrop).toMatchObject({ state: "waiting", over: 0, asker: "Head", waitsFor: ["Co-Head"] });
+  });
+
+  it("cannot be approved by the Head", () => {
+    expect(afterYes({ expenseId: "backdrop", by: "Head" }).backdrop).toEqual(REVIEWS.backdrop);
+  });
+
+  it("can be approved by the Co-Head", () => {
+    expect(afterYes({ expenseId: "backdrop", by: "Co-Head" }).backdrop.state).toBe("approved");
   });
 });

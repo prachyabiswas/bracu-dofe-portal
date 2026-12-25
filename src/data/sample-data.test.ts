@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { APPROVALS, BUDGET, EXPENSES, REVIEWS } from "@/data/finance";
 import { CREW, JOURNEY, MEDICAL_NOTES, TO_CHASE } from "@/data/journey";
 import { INVITE_LISTS, MEETINGS } from "@/data/meetings";
 import { SENT_MESSAGES } from "@/data/messages";
@@ -56,6 +57,13 @@ describe("the sample data agrees with itself", () => {
       expect(days).toEqual([...days].sort());
       expect(days.every((day) => day <= TODAY)).toBe(true);
     }
+  });
+
+  it("counts every yes to an expense, the oldest first", () => {
+    const days = APPROVALS.map((approval) => approval.on);
+    expect(days).toEqual([...days].sort());
+    expect(Object.values(REVIEWS).flatMap((review) => review.approvals)).toHaveLength(APPROVALS.length);
+    expect(EXPENSES.every((expense) => BUDGET.some((event) => event.id === expense.eventId))).toBe(true);
   });
 
   it("knows a group for everyone it wants to check on", () => {

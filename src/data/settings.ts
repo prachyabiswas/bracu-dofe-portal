@@ -1,3 +1,4 @@
+import type { ExpenseRules } from "@/lib/finance";
 import type { Rules } from "@/lib/requests";
 import type { DaysOff } from "@/lib/working-days";
 
@@ -27,4 +28,9 @@ export const REQUEST_RULES: Rules = {
   leaderDays: 3,
   officeDays: 3,
   daysOff: DAYS_OFF,
+};
+
+export const EXPENSE_RULES: ExpenseRules = {
+  mayApproveOwn: false,
+  overBudgetNeedsBoth: true,
 };

@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Pill } from "@/components/ui/marks";
-import { BUDGET, EXPENSES } from "@/data/finance";
+import { BUDGET, EXPENSES, REVIEWS } from "@/data/finance";
 import { JOURNEY } from "@/data/journey";
 import { MATI_TA_BATCH, TODAY } from "@/data/programme";
 import { REQUESTS_TODAY } from "@/data/requests";
+import { SIGNED_IN } from "@/data/roles";
 import { REQUEST_RULES } from "@/data/settings";
-import { canApprove, moneyFor } from "@/lib/finance";
 import { dayAndMonth, daysBetween, plural, taka } from "@/lib/format";
 import type { AwardRequest, Standing } from "@/lib/requests";
 
@@ -26,12 +26,13 @@ const requests: Item[] = REQUESTS_TODAY.filter(({ standing }) => standing.stage 
   isLate: standing.isLate,
 }));
 
-const expenses: Item[] = EXPENSES.filter(canApprove).map((expense) => {
-  const event = BUDGET.find((item) => item.id === expense.eventId)!;
-  const over = moneyFor(event, EXPENSES, (item) => Boolean(item.approvedBy) || item.id === expense.id).over;
+const expenses: Item[] = EXPENSES.filter(({ id }) => REVIEWS[id].waitsFor.includes(SIGNED_IN)).map((expense) => {
+  const { name } = BUDGET.find((event) => event.id === expense.eventId)!;
+  const { over, needsBoth } = REVIEWS[expense.id];
+  const tooMuch = `Would take ${name} ${taka(over)} over its budget${needsBoth ? ", so it needs both of you" : ""}`;
   return {
     title: `${expense.title}, ${taka(expense.amount)}`,
-    detail: over ? `Would take ${event.name} ${taka(over)} over its budget` : `Fits in the budget of ${event.name}`,
+    detail: over ? tooMuch : `Fits in the budget of ${name}`,
     href: "/finance",
   };
 });

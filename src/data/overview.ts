@@ -12,7 +12,7 @@ export const JUST_NOW = [
   { at: "10:15 AM", who: "Samiul Hasan", did: "asked to change his skill from guitar to Python", about: "Sangu" },
   { at: "9:50 AM", who: "Camp doctor", did: "cleared 6 medical forms for the journey", about: "Camp Mati-Ta" },
   { at: "9:31 AM", who: "Tasnim Ahmed", did: "approved a change of skill for Ishrat Jahan", about: "Padma" },
-  { at: "Yesterday", who: "You", did: "approved the bus advance, ৳1,20,000", about: "Finance" },
+  { at: "Yesterday", who: "Head", did: "approved the bus advance, ৳1,20,000", about: "Finance" },
   { at: "Yesterday", who: "Nadia Islam", did: "sent back a log and asked for a photo", about: "Jamuna" },
 ];
 

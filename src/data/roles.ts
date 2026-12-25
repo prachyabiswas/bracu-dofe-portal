@@ -32,6 +32,7 @@ export const PERMISSIONS = [
   { what: "Check weekly logs", participant: "No", leader: "Own group", coHead: "Any group", head: "Any group", doctor: "No" },
   { what: "Send messages and set meetings", participant: "No", leader: "Own group", coHead: "Everyone", head: "Everyone", doctor: "No" },
   { what: "Open medical notes", participant: "Own", leader: "No", coHead: "Yes, recorded", head: "Yes, recorded", doctor: "Yes, recorded" },
-  { what: "Approve spending", participant: "No", leader: "Can ask", coHead: "Yes", head: "Yes", doctor: "Can ask" },
+  { what: "Approve spending", participant: "No", leader: "Can ask", coHead: "All but their own", head: "All but their own", doctor: "Can ask" },
+  { what: "Go over a budget", participant: "No", leader: "No", coHead: "Only together", head: "Only together", doctor: "No" },
   { what: "Add leaders and change rules", participant: "No", leader: "No", coHead: "Yes", head: "Yes", doctor: "No" },
 ];
