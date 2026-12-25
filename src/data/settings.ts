@@ -1,3 +1,4 @@
+import type { Rules } from "@/lib/requests";
 import type { DaysOff } from "@/lib/working-days";
 
 /*
@@ -12,4 +13,18 @@ export const DAYS_OFF: DaysOff = {
     { on: "2026-12-16", name: "Victory Day" },
     { on: "2026-12-25", name: "Christmas Day" },
   ],
+};
+
+export const REQUEST_RULES: Rules = {
+  decider: {
+    activity: "leader",
+    goal: "leader",
+    pause: "leader",
+    journey: "leader",
+    group: "office",
+    organisation: "office",
+  },
+  leaderDays: 3,
+  officeDays: 3,
+  daysOff: DAYS_OFF,
 };

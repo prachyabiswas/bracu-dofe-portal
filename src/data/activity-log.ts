@@ -13,5 +13,5 @@ export const ACTIVITY_LOG: LogEntry[] = [
   { when: "Yesterday, 3:05 PM", who: "Co-Head", what: "Opened the emergency contact of Rakib Uddin", kind: "Private data" },
   { when: "Yesterday, 11:12 AM", who: "Nadia Islam", what: "Sent back a log and asked for a photo", kind: "Records" },
   { when: "22 December, 4:40 PM", who: "Sharmin Akter", what: "Asked for ৳22,500 for saplings and tools", kind: "Money" },
-  { when: "21 December, 6:02 PM", who: "Rubina Yasmin", what: "Sent Mahir Hossain's request up to the Co-Head", kind: "Requests" },
+  { when: "21 December, 6:02 PM", who: "Rubina Yasmin", what: "Sent Mahir Hossain's request up to the office", kind: "Requests" },
 ];

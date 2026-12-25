@@ -1,11 +1,10 @@
 import { Card } from "@/components/ui/card";
 import { Table } from "@/components/ui/table";
-import { TARC, TODAY, TOO_MANY_LOGS } from "@/data/programme";
-import { DEFAULT_RULES, REQUESTS } from "@/data/requests";
-import { stageOf } from "@/lib/requests";
+import { TARC, TOO_MANY_LOGS } from "@/data/programme";
+import { REQUESTS_TODAY } from "@/data/requests";
 
 const openRequests = (group: string) =>
-  REQUESTS.filter((request) => request.group.includes(group) && stageOf(request, TODAY, DEFAULT_RULES) === "leader").length;
+  REQUESTS_TODAY.filter(({ request, standing }) => request.group.includes(group) && standing.stage === "leader").length;
 
 export function LeadersThisWeek() {
   return (

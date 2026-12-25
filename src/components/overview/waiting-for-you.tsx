@@ -1,21 +1,29 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
+import { Pill } from "@/components/ui/marks";
 import { BUDGET, EXPENSES } from "@/data/finance";
 import { JOURNEY } from "@/data/journey";
 import { MATI_TA_BATCH, TODAY } from "@/data/programme";
-import { DEFAULT_RULES, REQUESTS } from "@/data/requests";
+import { REQUESTS_TODAY } from "@/data/requests";
+import { REQUEST_RULES } from "@/data/settings";
 import { canApprove, moneyFor } from "@/lib/finance";
-import { daysBetween, plural, taka } from "@/lib/format";
-import { stageOf, waitingSince } from "@/lib/requests";
+import { dayAndMonth, daysBetween, plural, taka } from "@/lib/format";
+import type { AwardRequest, Standing } from "@/lib/requests";
 
-type Item = { title: string; detail: string; href: string };
+type Item = { title: string; detail: string; href: string; isLate?: boolean };
 
-const requests: Item[] = REQUESTS.filter((request) => stageOf(request, TODAY, DEFAULT_RULES) === "office").map((request) => ({
+function howItCame(request: AwardRequest, { handovers, since }: Standing): string {
+  if (handovers.at(-1)?.by === "timer") {
+    return `Came up by itself on ${dayAndMonth(since)}. ${request.leader} had not answered in ${plural(REQUEST_RULES.leaderDays, "working day")}`;
+  }
+  return `Sent up by ${request.leader}, ${request.group}, on ${dayAndMonth(since)}`;
+}
+
+const requests: Item[] = REQUESTS_TODAY.filter(({ standing }) => standing.stage === "office").map(({ request, standing }) => ({
   title: `${request.name}: ${request.short.toLowerCase()}`,
-  detail: request.leader
-    ? `Sent up by ${request.leader.by}, ${request.group}, for your approval`
-    : `Came up by itself. The Award Leader has not answered for ${waitingSince(request.askedOn, TODAY)}`,
+  detail: howItCame(request, standing),
   href: "/requests",
+  isLate: standing.isLate,
 }));
 
 const expenses: Item[] = EXPENSES.filter(canApprove).map((expense) => {
@@ -40,9 +48,12 @@ export function WaitingForYou() {
       <ul className="mt-2.5">
         {[...requests, ...expenses, travel].map((item) => (
           <li key={item.title} className="border-t border-line-soft py-3.5 last:pb-0">
-            <Link href={item.href} className="link text-base font-semibold">
-              {item.title}
-            </Link>
+            <span className="flex items-start justify-between gap-3">
+              <Link href={item.href} className="link text-base font-semibold">
+                {item.title}
+              </Link>
+              {item.isLate && <Pill tone="late">Late</Pill>}
+            </span>
             <span className="block text-muted">{item.detail}</span>
           </li>
         ))}

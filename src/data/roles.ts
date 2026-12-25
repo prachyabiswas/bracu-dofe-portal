@@ -1,3 +1,5 @@
+import type { OfficeRole } from "@/lib/office";
+
 export type RoleId = "office" | "leader" | "participant";
 
 export const ROLES: { id: RoleId; name: string; home: string; sees: string }[] = [
@@ -20,6 +22,9 @@ export const ROLES: { id: RoleId; name: string; home: string; sees: string }[] =
     sees: "Your own record, this week's log and what is left",
   },
 ];
+
+/** The office pages show what the Head sees. From part 4 of round 1 the sign-in page says who is looking. */
+export const SIGNED_IN: OfficeRole = "Head";
 
 /** Who may see and do what. The server has to check these again once there is a real sign-in. */
 export const PERMISSIONS = [

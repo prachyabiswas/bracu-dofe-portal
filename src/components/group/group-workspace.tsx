@@ -4,10 +4,12 @@ import { useState } from "react";
 import { Brand } from "@/components/layout/brand";
 import { navItemClass } from "@/components/layout/nav-item";
 import { CountBadge } from "@/components/ui/marks";
-import { TARC } from "@/data/programme";
-import { REQUESTS } from "@/data/requests";
+import { TARC, TODAY } from "@/data/programme";
+import { REQUESTS_TODAY } from "@/data/requests";
 import { SANGU, SANGU_LOGS, SANGU_PEOPLE } from "@/data/sangu";
+import { REQUEST_RULES } from "@/data/settings";
 import { statusOf, weeksChecked } from "@/lib/progress";
+import { decisionOf, standingOf, withStep, type Handover } from "@/lib/requests";
 import { GroupRequests, type LeaderAnswer } from "./group-requests";
 import { LogsToCheck, type LogAnswer } from "./logs-to-check";
 import { PeopleTab } from "./people-tab";
@@ -15,18 +17,31 @@ import { WriteToGroup } from "./write-to-group";
 
 type Tab = "people" | "logs" | "requests" | "write";
 
-const requests = REQUESTS.filter((request) => request.group.includes(SANGU.name) && !request.leader);
+const requests = REQUESTS_TODAY.filter(
+  ({ request, standing }) => request.group.includes(SANGU.name) && standing.stage === "leader",
+).map(({ request }) => request);
 
 /** Everything one Award Leader needs for one group. */
 export function GroupWorkspace() {
   const [tab, setTab] = useState<Tab>("people");
   const [logs, setLogs] = useState<Record<string, LogAnswer | undefined>>({});
-  const [answers, setAnswers] = useState<Record<string, LeaderAnswer | undefined>>({});
+  const [answers, setAnswers] = useState<Record<string, Handover | undefined>>({});
+
+  const open = requests.map((item) => {
+    const request = withStep(item, answers[item.id]);
+    return { request, standing: standingOf(request, TODAY, REQUEST_RULES), isJustAnswered: Boolean(answers[item.id]) };
+  });
+
+  function answer(id: string, did?: LeaderAnswer) {
+    setAnswers({ ...answers, [id]: did && { by: "leader", name: SANGU.leader, did, on: TODAY } });
+  }
 
   // A checked log turns its week green at once, and an approved change shows in the list.
   const people = SANGU_PEOPLE.map((person) => {
     const log = logs[person.name];
-    const change = requests.find((request) => request.name === person.name && answers[request.id] === "approved");
+    const change = open.find(
+      ({ request, standing }) => request.name === person.name && decisionOf(standing)?.word === "Approved",
+    )?.request;
     return {
       ...person,
       weeks: log ? person.weeks.replace("h", log === "checked" ? "c" : "m") : person.weeks,
@@ -35,7 +50,7 @@ export function GroupWorkspace() {
   });
   const onTrack = people.filter((person) => statusOf(weeksChecked(person.weeks), TARC.weekNow) === "on-track").length;
   const openLogs = SANGU_LOGS.filter((log) => !logs[log.name]);
-  const openRequests = requests.filter((request) => !answers[request.id]);
+  const openRequests = open.filter((item) => !item.isJustAnswered);
 
   const tabs: { id: Tab; name: string; count?: number }[] = [
     { id: "people", name: "People" },
@@ -106,11 +121,7 @@ export function GroupWorkspace() {
             <LogsToCheck logs={openLogs} onAnswer={(name, answer) => setLogs({ ...logs, [name]: answer })} />
           )}
           {tab === "requests" && (
-            <GroupRequests
-              requests={requests}
-              answers={answers}
-              onAnswer={(id, answer) => setAnswers({ ...answers, [id]: answer })}
-            />
+            <GroupRequests items={open} onAnswer={answer} />
           )}
           {tab === "write" && <WriteToGroup people={people.length} />}
         </div>

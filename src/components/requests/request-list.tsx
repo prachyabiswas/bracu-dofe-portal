@@ -1,58 +1,73 @@
+import { Pill } from "@/components/ui/marks";
 import { TODAY } from "@/data/programme";
-import { DECIDED_EARLIER, DEFAULT_RULES, REQUESTS } from "@/data/requests";
-import { daysBetween } from "@/lib/format";
-import { stageAfter, waitingSince, type Decision, type Stage } from "@/lib/requests";
+import { DECIDED_EARLIER } from "@/data/requests";
+import { DAYS_OFF } from "@/data/settings";
+import { dayInWords, waitingSince, type AwardRequest, type Stage, type Standing } from "@/lib/requests";
 
-/** What the office has decided in this visit, by the id of the request. */
-export type Decisions = Record<string, Decision | undefined>;
+/** A request, where it is today, and whether the office has answered it in this visit. */
+export type OpenRequest = { request: AwardRequest; standing: Standing; isJustAnswered: boolean };
 
 const STAGES: { stage: Stage; title: string }[] = [
   { stage: "office", title: "Waiting for you" },
   { stage: "leader", title: "With an Award Leader" },
+  { stage: "participant", title: "With the participant" },
   { stage: "decided", title: "Decided this semester" },
 ];
 
-type Props = { selectedId: string; decisions: Decisions; onSelect: (id: string) => void };
+type Props = { items: OpenRequest[]; selectedId: string; onSelect: (id: string) => void };
 
-export function RequestList({ selectedId, decisions, onSelect }: Props) {
+export function RequestList({ items, selectedId, onSelect }: Props) {
   return (
     <section aria-label="All requests" className="card min-w-0 flex-[1_1_360px] overflow-hidden">
       {STAGES.map(({ stage, title }) => {
-        const requests = REQUESTS.filter(
-          (request) => stageAfter(request, TODAY, DEFAULT_RULES, decisions[request.id]) === stage,
-        );
-        if (requests.length === 0) return null;
+        // The longest wait comes first.
+        const here = items
+          .filter((item) => item.standing.stage === stage)
+          .sort((a, b) => a.standing.since.localeCompare(b.standing.since));
+        if (here.length === 0) return null;
         return (
           <div key={stage} className="border-t border-line first:border-t-0">
             <div className="flex justify-between gap-3 bg-ground px-4.5 pt-3.5 pb-2">
               <h2 className="title-3 text-base">{title}</h2>
-              <span className="text-muted">{requests.length + (stage === "decided" ? DECIDED_EARLIER : 0)}</span>
+              <span className="text-muted">{here.length + (stage === "decided" ? DECIDED_EARLIER : 0)}</span>
             </div>
-            {requests.map((request) => {
-              const noAnswer =
-                !request.leader && !decisions[request.id] && daysBetween(request.askedOn, TODAY) >= DEFAULT_RULES.goesUpAfterDays;
-              return (
-                <button
-                  key={request.id}
-                  type="button"
-                  aria-pressed={request.id === selectedId}
-                  onClick={() => onSelect(request.id)}
-                  className="block w-full border-t border-line-soft bg-white px-4.5 py-3.5 text-left hover:bg-blue-wash aria-pressed:bg-blue-soft"
-                >
-                  <span className="flex justify-between gap-3">
-                    <strong className="text-base font-semibold">{request.name}</strong>
-                    <span className={`whitespace-nowrap ${noAnswer ? "text-late-ink" : "text-muted"}`}>
-                      {decisions[request.id] ? "Just now" : waitingSince(request.leader?.on ?? request.askedOn, TODAY)}
-                    </span>
-                  </span>
-                  <span className="block">{request.short}</span>
-                  <span className="block text-muted">{request.group}</span>
-                </button>
-              );
-            })}
+            {here.map((item) => (
+              <Row
+                key={item.request.id}
+                item={item}
+                isSelected={item.request.id === selectedId}
+                onSelect={() => onSelect(item.request.id)}
+              />
+            ))}
           </div>
         );
       })}
     </section>
+  );
+}
+
+function Row({ item, isSelected, onSelect }: { item: OpenRequest; isSelected: boolean; onSelect: () => void }) {
+  const { request, standing, isJustAnswered } = item;
+  const { stage, since, isLate } = standing;
+  const time = stage === "decided" ? dayInWords(since, TODAY) : waitingSince(since, TODAY, DAYS_OFF);
+  return (
+    <button
+      type="button"
+      aria-pressed={isSelected}
+      onClick={onSelect}
+      className="block w-full border-t border-line-soft bg-white px-4.5 py-3.5 text-left hover:bg-blue-wash aria-pressed:bg-blue-soft"
+    >
+      <span className="flex justify-between gap-3">
+        <strong className="text-base font-semibold">{request.name}</strong>
+        <span className={`whitespace-nowrap ${isLate ? "font-semibold text-late-ink" : "text-muted"}`}>
+          {isJustAnswered ? "Just now" : time}
+        </span>
+      </span>
+      <span className="block">{request.short}</span>
+      <span className="flex items-center justify-between gap-3">
+        <span className="text-muted">{request.group}</span>
+        {isLate && <Pill tone="late">Late</Pill>}
+      </span>
+    </button>
   );
 }

@@ -1,24 +1,25 @@
 import { BUDGET } from "@/data/finance";
 import { CALENDAR_START, MEETINGS } from "@/data/meetings";
-import { SILVER, TARC, TODAY, type Group } from "@/data/programme";
+import { SILVER, TARC, type Group } from "@/data/programme";
 import { recordAddress } from "@/data/records";
 import { REPORTS } from "@/data/reports";
-import { DEFAULT_RULES, REQUESTS } from "@/data/requests";
+import { REQUESTS_TODAY } from "@/data/requests";
 import { SANGU_PEOPLE } from "@/data/sangu";
 import { clock, longDate, plural } from "@/lib/format";
 import { statusOf, weeksChecked } from "@/lib/progress";
-import { stageOf } from "@/lib/requests";
+import { decisionOf, type Standing } from "@/lib/requests";
 import type { SearchEntry } from "@/lib/search";
 
-const STAGE = {
-  office: "Request waiting for you",
-  leader: "Request with the Award Leader",
-  decided: "Request approved",
-};
+function place(standing: Standing): string {
+  const decision = decisionOf(standing);
+  if (decision) return `Request ${decision.word.toLowerCase()} by ${decision.by}`;
+  if (standing.stage === "office") return "Request waiting for you";
+  return `Request with the ${standing.stage === "leader" ? "Award Leader" : "participant"}`;
+}
 
-const requests = REQUESTS.map((request) => ({
+const requests = REQUESTS_TODAY.map(({ request, standing }) => ({
   title: request.name,
-  detail: `${request.group}. ${STAGE[stageOf(request, TODAY, DEFAULT_RULES)]}`,
+  detail: `${request.group}. ${place(standing)}`,
   href: "/requests",
 }));
 

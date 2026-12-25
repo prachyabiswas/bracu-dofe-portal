@@ -3,7 +3,7 @@ import { CREW, JOURNEY, MEDICAL_NOTES, TO_CHASE } from "@/data/journey";
 import { INVITE_LISTS, MEETINGS } from "@/data/meetings";
 import { SENT_MESSAGES } from "@/data/messages";
 import { COMING_UP, TO_CHECK_ON } from "@/data/overview";
-import { MATI_TA_BATCH, TARC } from "@/data/programme";
+import { MATI_TA_BATCH, SILVER, TARC, TODAY } from "@/data/programme";
 import { RECORDS } from "@/data/records";
 import { REPORTS } from "@/data/reports";
 import { REQUESTS } from "@/data/requests";
@@ -36,6 +36,16 @@ describe("the sample data agrees with itself", () => {
       const person = SANGU_PEOPLE.find((item) => item.name === record.name)!;
       expect(record.weeksChecked).toBe(weeksChecked(person.weeks));
       expect(REQUESTS.some((request) => request.id === record.requestId)).toBe(true);
+    }
+  });
+
+  it("gives every request to the leader of its group, with its handovers in order", () => {
+    for (const request of REQUESTS) {
+      const group = [...TARC.groups, ...SILVER.groups].find((item) => request.group.includes(item.name));
+      expect(request.leader, request.name).toBe(group?.leader);
+      const days = request.handovers.map((step) => step.on);
+      expect(days).toEqual([...days].sort());
+      expect(days.every((day) => day <= TODAY)).toBe(true);
     }
   });
 

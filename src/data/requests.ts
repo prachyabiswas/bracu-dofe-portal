@@ -1,17 +1,6 @@
-import type { AwardRequest, RequestKind, Rules } from "@/lib/requests";
-
-/** The office can change these on the Setup page. */
-export const DEFAULT_RULES: Rules = {
-  decider: {
-    activity: "leader",
-    goal: "leader",
-    pause: "leader",
-    journey: "leader",
-    group: "office",
-    organisation: "office",
-  },
-  goesUpAfterDays: 3,
-};
+import { TODAY } from "@/data/programme";
+import { REQUEST_RULES } from "@/data/settings";
+import { standingOf, type AwardRequest, type RequestKind } from "@/lib/requests";
 
 export const RULE_LABELS: { kind: RequestKind; label: string }[] = [
   { kind: "activity", label: "Change of activity in the same section" },
@@ -28,6 +17,7 @@ export const REQUESTS: AwardRequest[] = [
     id: "rafia",
     name: "Rafia Sultana",
     group: "Bronze, Teesta group",
+    leader: "Kamrul Hasan",
     kind: "group",
     short: "Move to another group",
     title: "Wants to move to another group",
@@ -35,12 +25,13 @@ export const REQUESTS: AwardRequest[] = [
     to: "Halda group, with Mehedi Hasan",
     why: "My roommate and our service project are both in Halda. My logs in Teesta have not been checked for two weeks.",
     record: "10 of 12 weeks checked, 2 handed in and waiting. Halda has 23 participants, so there is room.",
-    askedOn: "2026-12-20",
+    handovers: [{ by: "participant", did: "asked", on: "2026-12-20" }],
   },
   {
     id: "mahir",
     name: "Mahir Hossain",
     group: "Silver 1",
+    leader: "Rubina Yasmin",
     kind: "organisation",
     section: "service",
     short: "New service organisation",
@@ -49,18 +40,22 @@ export const REQUESTS: AwardRequest[] = [
     to: "Weekend teaching at a community school, two hours a week",
     why: "The club has stopped for the semester. The school near Merul Badda needs maths teachers on Saturdays.",
     record: "7 of 26 weeks checked. A letter from the head teacher is attached. Matches the Online Record Book.",
-    askedOn: "2026-12-21",
-    leader: {
-      said: "yes",
-      on: "2026-12-21",
-      by: "Rubina Yasmin",
-      note: "I know the school and support this. It is a new organisation for us, so I am sending it up.",
-    },
+    handovers: [
+      { by: "participant", did: "asked", on: "2026-12-21" },
+      {
+        by: "leader",
+        name: "Rubina Yasmin",
+        did: "approved",
+        on: "2026-12-21",
+        note: "I know the school and support this. It is a new organisation for us, so I am sending it up.",
+      },
+    ],
   },
   {
     id: "farhana",
     name: "Farhana Akter",
     group: "Bronze, Sangu group",
+    leader: "Farzana Haque",
     kind: "activity",
     section: "physical",
     short: "Gym to brisk walking",
@@ -69,12 +64,13 @@ export const REQUESTS: AwardRequest[] = [
     to: "Brisk walking, five times a week, 30 minutes",
     why: "My gym membership has ended and weights strain my knee. I can walk every day around the campus.",
     record: "8 of 12 weeks checked. No log since her membership ended in week 8.",
-    askedOn: "2026-12-23",
+    handovers: [{ by: "participant", did: "asked", on: "2026-12-23" }],
   },
   {
     id: "samiul",
     name: "Samiul Hasan",
     group: "Bronze, Sangu group",
+    leader: "Farzana Haque",
     kind: "activity",
     section: "skill",
     short: "Guitar to Python basics",
@@ -83,12 +79,13 @@ export const REQUESTS: AwardRequest[] = [
     to: "Python basics, free online course",
     why: "I left my guitar at home and cannot practise here. I can follow the course on my laptop every evening.",
     record: "7 of 12 weeks checked.",
-    askedOn: "2026-12-24",
+    handovers: [{ by: "participant", did: "asked", on: "2026-12-24" }],
   },
   {
     id: "lamia",
     name: "Lamia Chowdhury",
     group: "Bronze, Karnaphuli group",
+    leader: "Sharmin Akter",
     kind: "pause",
     short: "A two-week pause",
     title: "Wants to pause for two weeks",
@@ -96,12 +93,13 @@ export const REQUESTS: AwardRequest[] = [
     to: "A pause until 10 January, then an extra month at the end",
     why: "I was ill in November and I am still catching up with classes.",
     record: "5 of 12 weeks checked. A medical note is on file, open to the camp doctor, Head and Co-Head only.",
-    askedOn: "2026-12-23",
+    handovers: [{ by: "participant", did: "asked", on: "2026-12-23" }],
   },
   {
     id: "tanvir",
     name: "Tanvir Alam",
     group: "Silver 2",
+    leader: "Shafiqul Alam",
     kind: "journey",
     short: "Another journey date",
     title: "Adventurous Journey on another date",
@@ -109,12 +107,13 @@ export const REQUESTS: AwardRequest[] = [
     to: "Silver journey in May",
     why: "My sister's wedding is on the same weekend.",
     record: "7 of 26 weeks checked. The May journey has places.",
-    askedOn: "2026-12-24",
+    handovers: [{ by: "participant", did: "asked", on: "2026-12-24" }],
   },
   {
     id: "ishrat",
     name: "Ishrat Jahan",
     group: "Bronze, Padma group",
+    leader: "Tasnim Ahmed",
     kind: "activity",
     section: "skill",
     short: "Painting to photography",
@@ -123,7 +122,15 @@ export const REQUESTS: AwardRequest[] = [
     to: "Photography",
     why: "I want to record the birds around TARC.",
     record: "12 of 12 weeks checked. The weeks already checked still count.",
-    askedOn: "2026-12-22",
-    leader: { said: "yes", on: "2026-12-24", by: "Tasnim Ahmed" },
+    handovers: [
+      { by: "participant", did: "asked", on: "2026-12-22" },
+      { by: "leader", name: "Tasnim Ahmed", did: "approved", on: "2026-12-24" },
+    ],
   },
 ];
+
+/** Every request with its place today, the longest wait first. */
+export const REQUESTS_TODAY = REQUESTS.map((request) => ({
+  request,
+  standing: standingOf(request, TODAY, REQUEST_RULES),
+})).sort((a, b) => a.standing.since.localeCompare(b.standing.since));
