@@ -5,8 +5,8 @@ import { Pill } from "@/components/ui/marks";
 import { TODAY } from "@/data/programme";
 import { SIGNED_IN } from "@/data/roles";
 import { REQUEST_RULES } from "@/data/settings";
-import { longDate, plural } from "@/lib/format";
-import { decisionOf, stepsOf, type Handover, type Step } from "@/lib/requests";
+import { longDate } from "@/lib/format";
+import { decisionOf, stepsOf, waitingSince, type Handover, type Step } from "@/lib/requests";
 import { FromTo } from "./from-to";
 import type { OpenRequest } from "./request-list";
 
@@ -55,7 +55,7 @@ export function RequestDetails({ ref, ...props }: Props & { ref?: Ref<HTMLElemen
 }
 
 function AnswerBar({ request, standing, isJustAnswered, note, onNote, onAnswer }: Props) {
-  const { stage, limit = "", isLate } = standing;
+  const { stage, since, limit = "", isLate } = standing;
   const decision = decisionOf(standing);
 
   if (isJustAnswered) {
@@ -96,7 +96,7 @@ function AnswerBar({ request, standing, isJustAnswered, note, onNote, onAnswer }
           <>
             <Pill tone="late">Late</Pill>{" "}
             <span className="ml-1">
-              The office has had this for {plural(REQUEST_RULES.officeDays, "working day")} without an answer.
+              The office has had this for {waitingSince(since, TODAY, REQUEST_RULES.daysOff)} without an answer.
             </span>
           </>
         ) : stage === "office" ? (
