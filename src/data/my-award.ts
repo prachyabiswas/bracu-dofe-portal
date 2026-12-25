@@ -5,6 +5,7 @@ export const ME = {
   group: "Bronze, Sangu group",
   leader: "Farzana Haque",
   weeksChecked: 11,
+  weeksWaiting: 0,
   openWeek: 12,
   logDue: "Monday 28 December",
   activities: [

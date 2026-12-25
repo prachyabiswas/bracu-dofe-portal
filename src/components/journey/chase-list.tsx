@@ -22,7 +22,7 @@ export function ChaseList() {
           >
             <span>
               <strong className="block font-semibold">{person.name}</strong>
-              <span className="text-muted">{person.missing} missing</span>
+              <span className="text-muted">{person.missing} not handed in</span>
             </span>
             <Button
               look="plain"

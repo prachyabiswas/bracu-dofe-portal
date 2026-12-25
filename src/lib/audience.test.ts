@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { reach, type Audience } from "./audience";
 
 const lists: Audience[] = [
-  { id: "tarc", name: "Bronze at TARC", people: 199, behind: 53 },
+  { id: "tarc", name: "Bronze at TARC", people: 199, behind: 23 },
   { id: "teesta", name: "Teesta group", people: 27, partOf: "tarc" },
-  { id: "leaders", name: "Award Leaders", people: 16, behind: 1 },
+  { id: "leaders", name: "Award Leaders", people: 16 },
 ];
 
 describe("reach", () => {
@@ -18,7 +18,7 @@ describe("reach", () => {
     expect(reach(lists, new Set(["teesta", "tarc"]))).toBe(199);
   });
 
-  it("can keep to those who are behind", () => {
-    expect(reach(lists, new Set(["tarc", "leaders"]), true)).toBe(54);
+  it("can keep to those who are behind, and an Award Leader never is", () => {
+    expect(reach(lists, new Set(["tarc", "leaders"]), true)).toBe(23);
   });
 });

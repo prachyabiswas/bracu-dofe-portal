@@ -8,7 +8,7 @@ export const JOURNEY = {
   medicalForms: 152,
 };
 
-/** Who cannot travel yet, and what is missing. */
+/** Who cannot travel yet, and what they have not handed in. */
 export const TO_CHASE = [
   { name: "Raisa Karim", missing: "Medical form" },
   { name: "Fahad Reza", missing: "Medical form" },
@@ -22,9 +22,9 @@ export const TO_CHASE = [
   { name: "Tasfia Rahman", missing: "Consent form" },
   { name: "Shafin Ahmed", missing: "Weeks 25 and 26" },
   { name: "Galib Mahmud", missing: "Weeks 25 and 26" },
-  { name: "Anika Tabassum", missing: "Week 26" },
-  { name: "Ritu Moni", missing: "Week 26" },
-  { name: "Sneha Saha", missing: "Week 26" },
+  { name: "Anika Tabassum", missing: "Weeks 25 and 26" },
+  { name: "Ritu Moni", missing: "Weeks 25 and 26" },
+  { name: "Sneha Saha", missing: "Weeks 25 and 26" },
 ];
 
 /** Bronze needs at least this many hours of purposeful effort on the journey. */

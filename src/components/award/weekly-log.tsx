@@ -7,6 +7,7 @@ import { Field, FormError, Input } from "@/components/ui/field";
 import { Notice } from "@/components/ui/marks";
 import { ME } from "@/data/my-award";
 import { plural } from "@/lib/format";
+import { weeksNotHandedIn } from "@/lib/progress";
 
 /** One log a week covers all three activities. Every line needs something before it can go. */
 export function WeeklyLog() {
@@ -16,6 +17,7 @@ export function WeeklyLog() {
   const [files, setFiles] = useState(1);
   const [error, setError] = useState("");
   const [isHandedIn, setIsHandedIn] = useState(false);
+  const waiting = ME.weeksWaiting + (isHandedIn ? 1 : 0);
 
   function handIn() {
     const empty = ME.activities.filter((activity) => !lines[activity.id].trim()).length;
@@ -29,6 +31,10 @@ export function WeeklyLog() {
 
   return (
     <Card title="This week's log" note={`Due ${ME.logDue}`} className="phone:px-5">
+      <p className="mt-1 text-muted">
+        Weeks 1 to {ME.openWeek}: {ME.weeksChecked} checked, {waiting} waiting for your leader,{" "}
+        {weeksNotHandedIn(ME.weeksChecked, waiting, ME.openWeek)} not handed in.
+      </p>
       {isHandedIn ? (
         <>
           <Notice className="mt-3.5">

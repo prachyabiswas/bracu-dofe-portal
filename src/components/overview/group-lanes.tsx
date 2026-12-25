@@ -6,8 +6,16 @@ import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/choice";
 import { Key, StatusMark } from "@/components/ui/marks";
 import { SILVER, TARC, TOO_MANY_LOGS, type Group } from "@/data/programme";
-import { plural } from "@/lib/format";
-import { countByStatus, countPeople, STATUS_LABEL, statusOf, type Status, type WeekCount } from "@/lib/progress";
+import {
+  countByStatus,
+  countPeople,
+  countUnchecked,
+  STATUS_LABEL,
+  statusOf,
+  weeksNotHandedIn,
+  type Status,
+  type WeekCount,
+} from "@/lib/progress";
 
 type Level = "bronze" | "silver";
 
@@ -26,7 +34,9 @@ export function GroupLanes() {
   const middleOf = (week: number) => ((week - firstWeek + 0.5) / span) * 100;
   const today = ((weekNow - firstWeek + 1) / span) * 100;
 
-  const total = countByStatus(groups.flatMap((group) => group.weeks), weekNow);
+  const everyone = groups.flatMap((group) => group.weeks);
+  const total = countByStatus(everyone, weekNow);
+  const unchecked = countUnchecked(everyone, weekNow);
 
   return (
     <section aria-labelledby="lanes" className="card px-6 pt-5.5 phone:px-4">
@@ -35,7 +45,10 @@ export function GroupLanes() {
           <h2 id="lanes" className="title-2 text-2xl">
             {level === "bronze" ? "Bronze at TARC, group by group" : "Silver, group by group"}
           </h2>
-          <p className="mt-1 text-muted">Each dot is one participant, standing at the last week their Award Leader has checked.</p>
+          <p className="mt-1 max-w-[760px] text-muted">
+            Each dot is one participant. It stands at the last week their Award Leader has checked, and its colour and shape
+            show how many weeks they have not handed in.
+          </p>
         </div>
         <Segmented
           label="Choose a level"
@@ -58,6 +71,10 @@ export function GroupLanes() {
           ),
         }))}
       />
+      <p className="mt-2.5 text-sm">
+        <strong className="font-bold">{unchecked.waiting}</strong> weeks are waiting for an Award Leader, and{" "}
+        <strong className="font-bold">{unchecked.notHandedIn}</strong> are not handed in.
+      </p>
 
       <div className="relative mt-2.5 pt-14">
         <div aria-hidden className="absolute top-0 right-0 left-0 h-14 md:right-[216px] md:left-[190px]">
@@ -102,6 +119,7 @@ export function GroupLanes() {
 
 function Lane({ weeks, weekNow, today, middleOf, name }: { weeks: WeekCount[]; weekNow: number; today: number; middleOf: (week: number) => number; name: string }) {
   const onTrack = countByStatus(weeks, weekNow)["on-track"];
+  const stops = [...new Set(weeks.map(([checked]) => checked))];
   return (
     <div
       role="img"
@@ -109,36 +127,43 @@ function Lane({ weeks, weekNow, today, middleOf, name }: { weeks: WeekCount[]; w
       className="dotted-road relative h-20 phone:order-last phone:col-span-full phone:h-29"
     >
       <span className="absolute top-0 -bottom-px w-0.5 bg-ink" style={{ left: `${today}%` }} />
-      {weeks.map(([checked, people]) => {
-        const late = weekNow - checked;
-        return (
-          <span
-            key={checked}
-            title={`Week ${checked} of ${weekNow}, ${late > 1 ? `${late} weeks behind` : "on track"}`}
-            className="absolute bottom-4.5 flex w-max max-w-[19px] -translate-x-1/2 flex-wrap-reverse gap-px md:max-w-[53px] md:gap-0.5"
-            style={{ left: `${middleOf(checked)}%` }}
-          >
-            {Array.from({ length: people }, (_, i) => (
-              <StatusMark key={i} status={statusOf(checked, weekNow)} className="size-[9px]" />
-            ))}
-          </span>
-        );
-      })}
+      {stops.map((stop) => (
+        <span
+          key={stop}
+          className="absolute bottom-4.5 flex w-max max-w-[19px] -translate-x-1/2 flex-wrap-reverse gap-px md:max-w-[53px] md:gap-0.5"
+          style={{ left: `${middleOf(stop)}%` }}
+        >
+          {weeks
+            .filter(([checked]) => checked === stop)
+            .flatMap(([checked, waiting, people]) => {
+              const notHandedIn = weeksNotHandedIn(checked, waiting, weekNow);
+              return Array.from({ length: people }, (_, i) => (
+                <StatusMark
+                  key={`${waiting} ${i}`}
+                  status={statusOf(notHandedIn)}
+                  title={`${checked} weeks checked, ${waiting} waiting for the leader, ${notHandedIn} not handed in`}
+                  className="size-[9px]"
+                />
+              ));
+            })}
+        </span>
+      ))}
     </div>
   );
 }
 
 function GroupSummary({ group, weekNow }: { group: Group; weekNow: number }) {
-  const tooMany = group.logsToCheck > TOO_MANY_LOGS;
+  const { waiting, notHandedIn } = countUnchecked(group.weeks, weekNow);
   return (
     <div className="py-2 pl-4.5 text-sm phone:pl-2">
       <span className="block">
         <strong className="font-bold">{countPeople(group.weeks)}</strong> participants,{" "}
         {countByStatus(group.weeks, weekNow)["on-track"]} on track
       </span>
-      <span className={`block ${tooMany ? "font-bold text-late-ink" : "text-muted"}`}>
-        {group.logsToCheck ? `${plural(group.logsToCheck, "log")} to check` : "All logs checked"}
+      <span className={`block ${waiting > TOO_MANY_LOGS ? "font-bold text-late-ink" : "text-muted"}`}>
+        {waiting} waiting for the leader
       </span>
+      <span className="block text-muted">{notHandedIn} not handed in</span>
     </div>
   );
 }
@@ -146,7 +171,9 @@ function GroupSummary({ group, weekNow }: { group: Group; weekNow: number }) {
 /** Points out the one thing in the picture that a glance would miss. */
 function LaneNote({ level }: { level: Level }) {
   const [reminded, setReminded] = useState(false);
-  const stuck = TARC.groups.find((group) => group.logsToCheck > TOO_MANY_LOGS);
+  const stuck = TARC.groups
+    .map((group) => ({ ...group, ...countUnchecked(group.weeks, TARC.weekNow) }))
+    .find((group) => group.waiting > TOO_MANY_LOGS);
 
   return (
     <div className="-mx-6 mt-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-b-card border-t border-lamp-line bg-lamp-soft px-6 py-4 text-lamp-dark phone:-mx-4 phone:px-4">
@@ -157,8 +184,8 @@ function LaneNote({ level }: { level: Level }) {
       ) : (
         <>
           <p className="max-w-[760px]">
-            {stuck.name} looks late, but {stuck.logsToCheck} of its logs are already handed in. They are waiting for the Award
-            Leader, who last signed in on {stuck.lastSignedIn}.
+            {stuck.name} looks late, but {stuck.waiting} of its {stuck.all} unchecked weeks are handed in. They are waiting for
+            the Award Leader, who last signed in on {stuck.lastSignedIn}. The other {stuck.notHandedIn} are not handed in.
           </p>
           {reminded ? (
             <span role="status" className="font-semibold">

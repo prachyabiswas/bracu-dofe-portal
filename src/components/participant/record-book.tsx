@@ -5,10 +5,10 @@ import type { ParticipantRecord } from "@/data/records";
 
 const STAMP_ANGLES = ["rotate-4", "-rotate-5", "rotate-6"];
 
-type Props = { record: ParticipantRecord; isReopened: boolean; onReopen: () => void };
+type Props = { record: ParticipantRecord; notHandedIn: number; isReopened: boolean; onReopen: () => void };
 
 /** The four parts of the Award, laid out like the paper record book. */
-export function RecordBook({ record, isReopened, onReopen }: Props) {
+export function RecordBook({ record, notHandedIn, isReopened, onReopen }: Props) {
   return (
     <section aria-label="Record book" className="card min-w-0 flex-[999_1_640px] overflow-hidden">
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(330px,100%),1fr))] gap-px bg-line">
@@ -22,7 +22,7 @@ export function RecordBook({ record, isReopened, onReopen }: Props) {
               <Stamp date={section.approvedOn} angle={STAMP_ANGLES[i % STAMP_ANGLES.length]} />
             </div>
             <p className="mt-2.5 mb-3.5">{section.goal}</p>
-            <WeekSquares checked={section.weeksChecked} missing={section.weeksMissing} />
+            <WeekSquares checked={section.weeksChecked} notHandedIn={notHandedIn} />
             <p className="mt-3 text-muted">
               {section.weeksChecked} of {BRONZE_WEEKS} weeks. Assessor: {section.assessor}
             </p>
@@ -38,7 +38,7 @@ export function RecordBook({ record, isReopened, onReopen }: Props) {
         <Key
           items={[
             { mark: <Square className="bg-green" />, text: "Checked and locked" },
-            { mark: <Square className="border-2 border-late" />, text: "Missing" },
+            { mark: <Square className="border-2 border-late" />, text: "Not handed in" },
             { mark: <Square className="bg-track" />, text: "Still to come" },
           ]}
         />

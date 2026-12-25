@@ -6,7 +6,7 @@ import { REPORTS } from "@/data/reports";
 import { REQUESTS_TODAY } from "@/data/requests";
 import { SANGU_PEOPLE } from "@/data/sangu";
 import { clock, longDate, plural } from "@/lib/format";
-import { statusOf, weeksChecked } from "@/lib/progress";
+import { countUnchecked, countWeeks, statusOf } from "@/lib/progress";
 import { decisionOf, type Standing } from "@/lib/requests";
 import type { SearchEntry } from "@/lib/search";
 
@@ -24,9 +24,8 @@ const requests = REQUESTS_TODAY.map(({ request, standing }) => ({
 }));
 
 const people = SANGU_PEOPLE.map((person) => {
-  const checked = weeksChecked(person.weeks);
-  const late = TARC.weekNow - checked;
-  const progress = statusOf(checked, TARC.weekNow) === "on-track" ? "On track" : `Behind by ${plural(late, "week")}`;
+  const { notHandedIn } = countWeeks(person.weeks);
+  const progress = statusOf(notHandedIn) === "on-track" ? "On track" : `${plural(notHandedIn, "week")} not handed in`;
   return {
     title: person.name,
     detail: `Bronze, Sangu group. ${progress}`,
@@ -34,11 +33,14 @@ const people = SANGU_PEOPLE.map((person) => {
   };
 });
 
-const group = (item: Group) => ({
-  title: item.name.startsWith("Silver") ? item.name : `${item.name} group`,
-  detail: `Award Leader: ${item.leader}. ${item.logsToCheck ? `${plural(item.logsToCheck, "log")} to check` : "All logs checked"}`,
-  href: item.name === "Sangu" ? "/my-group" : "/overview",
-});
+const group = (item: Group, weekNow: number) => {
+  const { waiting, notHandedIn } = countUnchecked(item.weeks, weekNow);
+  return {
+    title: item.name.startsWith("Silver") ? item.name : `${item.name} group`,
+    detail: `Award Leader: ${item.leader}. ${plural(waiting, "week")} waiting for the leader, ${notHandedIn} not handed in`,
+    href: item.name === "Sangu" ? "/my-group" : "/overview",
+  };
+};
 
 const meetings = MEETINGS.filter(
   (meeting, i) => meeting.date >= CALENDAR_START && MEETINGS.findIndex((other) => other.title === meeting.title) === i,
@@ -54,7 +56,8 @@ const reports = REPORTS.map((report) => ({ title: report.title, detail: `Report.
 export const SEARCH_INDEX: SearchEntry[] = [
   ...requests,
   ...people,
-  ...[...TARC.groups, ...SILVER.groups].map(group),
+  ...TARC.groups.map((item) => group(item, TARC.weekNow)),
+  ...SILVER.groups.map((item) => group(item, SILVER.weekNow)),
   ...meetings,
   ...budgets,
   ...reports,

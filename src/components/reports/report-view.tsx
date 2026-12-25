@@ -37,6 +37,7 @@ export function ReportView({ report, startAtReport = false }: { report: Report; 
 }
 
 function ReportSheet({ report }: { report: Report }) {
+  const [first, ...others] = report.columns;
   return (
     <article className="border border-line bg-white px-[clamp(18px,4vw,56px)] py-[clamp(22px,4vw,52px)] print:border-0 print:p-0">
       <p className="text-muted">BRAC University, Student Life</p>
@@ -46,11 +47,7 @@ function ReportSheet({ report }: { report: Report }) {
       <Table
         className="mt-5"
         minWidth={440}
-        columns={[
-          { label: report.columns[0], width: "46%" },
-          { label: report.columns[1], width: "27%" },
-          { label: report.columns[2], width: "27%" },
-        ]}
+        columns={[{ label: first, width: "46%" }, ...others.map((label) => ({ label, width: `${54 / others.length}%` }))]}
         rows={report.rows.map((cells) => ({ id: cells[0], cells }))}
       />
       {report.note && <p className="mt-4">{report.note}</p>}

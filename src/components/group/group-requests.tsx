@@ -8,7 +8,7 @@ import { TODAY } from "@/data/programme";
 import { SANGU_PEOPLE } from "@/data/sangu";
 import { DAYS_OFF, REQUEST_RULES } from "@/data/settings";
 import { longDate, plural } from "@/lib/format";
-import { weeksChecked } from "@/lib/progress";
+import { countWeeks } from "@/lib/progress";
 import { decisionOf, waitingSince, type Handover, type Standing } from "@/lib/requests";
 
 export type LeaderAnswer = Extract<Handover, { by: "leader" }>["did"];
@@ -46,7 +46,7 @@ function RequestCard({ item, onAnswer }: { item: OpenRequest; onAnswer: (answer?
   const { request, standing, isJustAnswered } = item;
   const [keepWeeks, setKeepWeeks] = useState(true);
   const person = SANGU_PEOPLE.find((other) => other.name === request.name);
-  const weeks = person ? weeksChecked(person.weeks) : 0;
+  const weeks = person ? countWeeks(person.weeks).checked : 0;
   const kept = keepWeeks ? `The ${weeks} weeks already checked still count.` : "Weeks start again from one.";
   const { tone, text } = afterAnswer(standing);
 

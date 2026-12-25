@@ -8,7 +8,7 @@ import { TARC, TODAY } from "@/data/programme";
 import { REQUESTS_TODAY } from "@/data/requests";
 import { SANGU, SANGU_LOGS, SANGU_PEOPLE } from "@/data/sangu";
 import { REQUEST_RULES } from "@/data/settings";
-import { statusOf, weeksChecked } from "@/lib/progress";
+import { countWeeks, statusOf } from "@/lib/progress";
 import { decisionOf, standingOf, withStep, type Handover } from "@/lib/requests";
 import { GroupRequests, type LeaderAnswer } from "./group-requests";
 import { LogsToCheck, type LogAnswer } from "./logs-to-check";
@@ -48,7 +48,9 @@ export function GroupWorkspace() {
       ...(change?.section && { [change.section]: change.to.split(",")[0] }),
     };
   });
-  const onTrack = people.filter((person) => statusOf(weeksChecked(person.weeks), TARC.weekNow) === "on-track").length;
+  const counts = people.map((person) => countWeeks(person.weeks));
+  const onTrack = counts.filter((count) => statusOf(count.notHandedIn) === "on-track").length;
+  const sum = (part: "waiting" | "notHandedIn") => counts.reduce((total, count) => total + count[part], 0);
   const openLogs = SANGU_LOGS.filter((log) => !logs[log.name]);
   const openRequests = open.filter((item) => !item.isJustAnswered);
 
@@ -61,8 +63,8 @@ export function GroupWorkspace() {
   const figures = [
     { value: people.length, label: "participants" },
     { value: onTrack, label: "on track" },
-    { value: people.length - onTrack, label: "behind" },
-    { value: openLogs.length, label: "logs to check" },
+    { value: sum("notHandedIn"), label: "weeks not handed in" },
+    { value: sum("waiting"), label: "waiting for you" },
   ];
 
   return (
@@ -104,7 +106,7 @@ export function GroupWorkspace() {
                 Bronze at TARC, end of week {TARC.weekNow} of {TARC.lastWeek}
               </p>
             </div>
-            <dl className="flex flex-wrap gap-x-9 gap-y-2.5 phone:gap-x-6">
+            <dl className="flex flex-wrap gap-x-9 gap-y-2.5 phone:grid phone:grid-cols-2 phone:gap-x-6">
               {figures.map((figure) => (
                 <div key={figure.label} className="flex flex-col-reverse">
                   <dt className="mt-1 text-dawn-text">{figure.label}</dt>

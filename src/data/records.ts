@@ -7,7 +7,6 @@ export type RecordSection = {
   assessor: string;
   approvedOn: string;
   weeksChecked: number;
-  weeksMissing: number;
 };
 
 export type ParticipantRecord = {
@@ -16,6 +15,8 @@ export type ParticipantRecord = {
   group: string;
   leader: string;
   weeksChecked: number;
+  /** Weeks that are handed in and wait for the leader. */
+  weeksWaiting: number;
   sections: RecordSection[];
   journey: { title: string; ready: { text: string; done: boolean }[] };
   history: { on: string; what: string }[];
@@ -31,6 +32,7 @@ export const RECORDS: ParticipantRecord[] = [
     group: "Sangu",
     leader: "Farzana Haque",
     weeksChecked: 8,
+    weeksWaiting: 0,
     sections: [
       {
         section: "Skill",
@@ -39,7 +41,6 @@ export const RECORDS: ParticipantRecord[] = [
         assessor: "Tanima Dutta, photography club",
         approvedOn: "11 October",
         weeksChecked: 8,
-        weeksMissing: 4,
       },
       {
         section: "Physical Recreation",
@@ -48,7 +49,6 @@ export const RECORDS: ParticipantRecord[] = [
         assessor: "TARC gym instructor",
         approvedOn: "11 October",
         weeksChecked: 8,
-        weeksMissing: 4,
       },
       {
         section: "Voluntary Service",
@@ -57,7 +57,6 @@ export const RECORDS: ParticipantRecord[] = [
         assessor: "the head teacher",
         approvedOn: "13 October",
         weeksChecked: 8,
-        weeksMissing: 4,
       },
     ],
     journey: {

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CREW, JOURNEY, MEDICAL_NOTES, TO_CHASE } from "@/data/journey";
 import { INVITE_LISTS, MEETINGS } from "@/data/meetings";
 import { SENT_MESSAGES } from "@/data/messages";
+import { ME } from "@/data/my-award";
 import { COMING_UP, TO_CHECK_ON } from "@/data/overview";
 import { MATI_TA_BATCH, SILVER, TARC, TODAY } from "@/data/programme";
 import { RECORDS } from "@/data/records";
@@ -9,7 +10,7 @@ import { REPORTS } from "@/data/reports";
 import { REQUESTS } from "@/data/requests";
 import { SANGU_LOGS, SANGU_PEOPLE } from "@/data/sangu";
 import { programmeTotals } from "@/lib/programme";
-import { countPeople, weeksChecked } from "@/lib/progress";
+import { countPeople, countUnchecked, countWeeks, weeksNotHandedIn } from "@/lib/progress";
 
 /** The pages tell one story, so the same number must not have two values. */
 describe("the sample data agrees with itself", () => {
@@ -22,20 +23,28 @@ describe("the sample data agrees with itself", () => {
   it("shows the same Sangu group to its leader and to the Head", () => {
     const sangu = TARC.groups.find((group) => group.name === "Sangu")!;
     expect(SANGU_PEOPLE).toHaveLength(countPeople(sangu.weeks));
-    for (const [checked, people] of sangu.weeks) {
-      expect(SANGU_PEOPLE.filter((person) => weeksChecked(person.weeks) === checked)).toHaveLength(people);
+    for (const [checked, waiting, people] of sangu.weeks) {
+      const same = SANGU_PEOPLE.map((person) => countWeeks(person.weeks)).filter(
+        (count) => count.checked === checked && count.waiting === waiting,
+      );
+      expect(same).toHaveLength(people);
     }
-    expect(SANGU_LOGS).toHaveLength(sangu.logsToCheck);
+    expect(SANGU_LOGS).toHaveLength(countUnchecked(sangu.weeks, TARC.weekNow).waiting);
     expect(SANGU_LOGS.map((log) => log.name).sort()).toEqual(
       SANGU_PEOPLE.filter((person) => person.weeks.includes("h")).map((person) => person.name).sort(),
     );
   });
 
-  it("shows a participant's record with the weeks that the leader sees", () => {
+  it("shows a participant, the leader and the Head the same weeks", () => {
+    for (const { name, weeksChecked, weeksWaiting } of [...RECORDS, ME]) {
+      const person = SANGU_PEOPLE.find((item) => item.name === name)!;
+      expect(countWeeks(person.weeks), name).toMatchObject({ checked: weeksChecked, waiting: weeksWaiting });
+    }
+  });
+
+  it("finds the request that a participant's record points to", () => {
     for (const record of RECORDS) {
-      const person = SANGU_PEOPLE.find((item) => item.name === record.name)!;
-      expect(record.weeksChecked).toBe(weeksChecked(person.weeks));
-      expect(REQUESTS.some((request) => request.id === record.requestId)).toBe(true);
+      expect(REQUESTS.some((request) => request.id === record.requestId && request.name === record.name)).toBe(true);
     }
   });
 
@@ -52,13 +61,14 @@ describe("the sample data agrees with itself", () => {
   it("knows a group for everyone it wants to check on", () => {
     for (const person of TO_CHECK_ON) {
       const group = TARC.groups.find((item) => item.name === person.group)!;
-      expect(group.weeks.some(([checked]) => checked === person.weeks), person.name).toBe(true);
+      const late = group.weeks.map(([checked, waiting]) => weeksNotHandedIn(checked, waiting, TARC.weekNow));
+      expect(late, person.name).toContain(person.notHandedIn);
     }
   });
 
   it("chases exactly those who cannot travel yet", () => {
     expect(TO_CHASE).toHaveLength(MATI_TA_BATCH.needForm + MATI_TA_BATCH.needWeeks);
-    expect(TO_CHASE.filter((person) => person.missing.startsWith("Week"))).toHaveLength(MATI_TA_BATCH.needWeeks);
+    expect(TO_CHASE.filter((person) => person.missing.startsWith("Weeks "))).toHaveLength(MATI_TA_BATCH.needWeeks);
     expect(totals.matiTa - MATI_TA_BATCH.needWeeks).toBe(JOURNEY.weeksComplete);
     const missing = (form: string) => TO_CHASE.filter((person) => person.missing === form).length;
     expect(JOURNEY.weeksComplete - missing("Consent form")).toBe(JOURNEY.consentForms);

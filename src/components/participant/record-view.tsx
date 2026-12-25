@@ -9,7 +9,7 @@ import { TARC } from "@/data/programme";
 import type { ParticipantRecord } from "@/data/records";
 import { REQUESTS_TODAY } from "@/data/requests";
 import { plural } from "@/lib/format";
-import { statusOf } from "@/lib/progress";
+import { statusOf, weeksNotHandedIn } from "@/lib/progress";
 import { whereIs } from "@/lib/requests";
 import { EmergencyContact } from "./emergency-contact";
 import { RecordBook } from "./record-book";
@@ -21,7 +21,7 @@ export function RecordView({ record }: { record: ParticipantRecord }) {
   const [isReopened, setIsReopened] = useState(false);
 
   const firstName = record.name.split(" ")[0];
-  const late = TARC.weekNow - record.weeksChecked;
+  const notHandedIn = weeksNotHandedIn(record.weeksChecked, record.weeksWaiting, TARC.weekNow);
   const open = REQUESTS_TODAY.find(({ request }) => request.id === record.requestId);
   const history = isReopened
     ? [
@@ -40,11 +40,10 @@ export function RecordView({ record }: { record: ParticipantRecord }) {
           <h1 className="title-1">{record.name}</h1>
           <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
             <Pill tone="bronze">{record.level}</Pill>
-            {statusOf(record.weeksChecked, TARC.weekNow) === "on-track" ? (
-              <Pill tone="good">On track</Pill>
-            ) : (
-              <Pill tone="late">{plural(late, "week")} behind</Pill>
-            )}
+            <Pill tone={statusOf(notHandedIn) === "on-track" ? "good" : "late"}>
+              {plural(notHandedIn, "week")} not handed in
+            </Pill>
+            <span>{record.weeksWaiting} waiting for the leader</span>
             <span className="text-muted">Award Leader: {record.leader}</span>
           </div>
         </div>
@@ -71,7 +70,12 @@ export function RecordView({ record }: { record: ParticipantRecord }) {
       )}
 
       <div className="mt-6 flex flex-wrap items-start gap-6">
-        <RecordBook record={record} isReopened={isReopened} onReopen={() => setIsReopened(!isReopened)} />
+        <RecordBook
+          record={record}
+          notHandedIn={notHandedIn}
+          isReopened={isReopened}
+          onReopen={() => setIsReopened(!isReopened)}
+        />
         <div className="flex min-w-0 flex-[1_1_330px] flex-col gap-6">
           <Card title="What has happened">
             <ol className="mt-2">

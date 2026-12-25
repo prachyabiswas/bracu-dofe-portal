@@ -1,3 +1,4 @@
+import { MATI_TA_BATCH } from "@/data/programme";
 import type { Audience } from "@/lib/audience";
 import { programmeTotals } from "@/lib/programme";
 
@@ -5,9 +6,9 @@ const totals = programmeTotals();
 
 export const AUDIENCES: Audience[] = [
   { id: "tarc", name: "Bronze at TARC", detail: "Fall 2026, 8 groups", people: totals.tarc, behind: totals.tarcBehind },
-  { id: "matiTa", name: "Bronze going to Mati-Ta", detail: "Summer 2026, 6 groups", people: totals.matiTa, behind: 6 },
+  { id: "matiTa", name: "Bronze going to Mati-Ta", detail: "Summer 2026, 6 groups", people: totals.matiTa, behind: MATI_TA_BATCH.needWeeks },
   { id: "silver", name: "Silver", detail: "2 groups", people: totals.silver, behind: totals.silverBehind },
-  { id: "leaders", name: "Award Leaders", detail: `All ${totals.leaders} groups`, people: totals.leaders, behind: totals.leadersBehind },
+  { id: "leaders", name: "Award Leaders", detail: `All ${totals.leaders} groups`, people: totals.leaders },
 ];
 
 export type TemplateId = "log" | "kit" | "ceremony" | "empty";

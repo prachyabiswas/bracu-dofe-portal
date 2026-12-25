@@ -1,10 +1,10 @@
-/** Five of the participants who are furthest behind, with the reason if there is one. */
+/** Five of the participants with the most weeks not handed in, and the reason if there is one. */
 export const TO_CHECK_ON = [
-  { name: "Rakib Uddin", group: "Teesta", weeks: 4, known: "No log since 4 November" },
-  { name: "Lamia Chowdhury", group: "Karnaphuli", weeks: 5, known: "Ill in November, asked for a pause" },
-  { name: "Sadia Afrin", group: "Jamuna", weeks: 6, known: "Two logs sent back for evidence" },
-  { name: "Zubair Khan", group: "Halda", weeks: 6, known: "No service activity chosen yet" },
-  { name: "Farhana Akter", group: "Sangu", weeks: 8, known: "Asked to change her activity" },
+  { name: "Rakib Uddin", group: "Teesta", notHandedIn: 8, known: "No log since 4 November" },
+  { name: "Lamia Chowdhury", group: "Karnaphuli", notHandedIn: 7, known: "Ill in November, asked for a pause" },
+  { name: "Sadia Afrin", group: "Jamuna", notHandedIn: 6, known: "Two logs sent back for evidence" },
+  { name: "Zubair Khan", group: "Halda", notHandedIn: 6, known: "No service activity chosen yet" },
+  { name: "Farhana Akter", group: "Sangu", notHandedIn: 4, known: "Asked to change her activity" },
 ];
 
 export const JUST_NOW = [

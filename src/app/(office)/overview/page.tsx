@@ -9,6 +9,7 @@ import { Table } from "@/components/ui/table";
 import { COMING_UP, JUST_NOW, TO_CHECK_ON } from "@/data/overview";
 import { TARC } from "@/data/programme";
 import { recordAddress } from "@/data/records";
+import { plural } from "@/lib/format";
 import { countByStatus } from "@/lib/progress";
 
 export const metadata: Metadata = { title: "Overview" };
@@ -51,8 +52,8 @@ function ParticipantsToCheckOn() {
         columns={[
           { label: "Name", width: "28%" },
           { label: "Group", width: "18%" },
-          { label: "Weeks", width: "16%" },
-          { label: "What we know", width: "38%" },
+          { label: "Not handed in", width: "18%" },
+          { label: "What we know", width: "36%" },
         ]}
         rows={TO_CHECK_ON.map((person) => {
           const address = recordAddress(person.name);
@@ -67,7 +68,7 @@ function ParticipantsToCheckOn() {
                 person.name
               ),
               person.group,
-              `${person.weeks} of ${TARC.weekNow}`,
+              plural(person.notHandedIn, "week"),
               person.known,
             ],
           };

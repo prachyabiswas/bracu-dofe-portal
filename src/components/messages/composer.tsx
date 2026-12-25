@@ -6,7 +6,7 @@ import { Segmented } from "@/components/ui/choice";
 import { Checkbox, Field, FormError, Input, Select, Textarea } from "@/components/ui/field";
 import { Notice } from "@/components/ui/marks";
 import { AUDIENCES, TEMPLATES, type TemplateId } from "@/data/messages";
-import { reach } from "@/lib/audience";
+import { reach, sizeOf } from "@/lib/audience";
 import { plural } from "@/lib/format";
 import { EmailPreview } from "./email-preview";
 
@@ -84,7 +84,7 @@ export function Composer() {
                       <strong className="block font-semibold">{audience.name}</strong>
                       <span className="text-sm text-muted">{audience.detail}</span>
                     </span>
-                    <span className="figure text-xl font-bold">{onlyBehind ? audience.behind : audience.people}</span>
+                    <span className="figure text-xl font-bold">{sizeOf(audience, onlyBehind)}</span>
                   </label>
                 ))}
               </div>
@@ -98,6 +98,12 @@ export function Composer() {
                   { value: "behind", text: "Only those behind" },
                 ]}
               />
+              {onlyBehind && (
+                <p role="status" className="mt-3 text-muted">
+                  Only people with two weeks or more that they have not handed in. Logs that wait for an Award Leader do not
+                  count.
+                </p>
+              )}
             </fieldset>
 
             <div className="mt-5.5 flex flex-col gap-4 border-t border-line-soft pt-5">

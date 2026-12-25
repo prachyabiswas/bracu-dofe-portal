@@ -1,4 +1,4 @@
-import type { WeekMark } from "@/lib/progress";
+import { countWeeks, readWeeks, type WeekMark } from "@/lib/progress";
 
 /** A Bronze Award takes 26 weeks: 13 at TARC and 13 on campus. */
 export const BRONZE_WEEKS = 26;
@@ -25,12 +25,12 @@ export function WeekBar({ checked }: { checked?: number }) {
 }
 
 /** The 26 weeks of a record book, in two rows: TARC above, campus below. */
-export function WeekSquares({ checked, missing }: { checked: number; missing: number }) {
+export function WeekSquares({ checked, notHandedIn }: { checked: number; notHandedIn: number }) {
   const colour = (week: number) => {
     if (week <= checked) return "bg-green";
-    return week <= checked + missing ? "border-2 border-late bg-white" : "bg-track";
+    return week <= checked + notHandedIn ? "border-2 border-late bg-white" : "bg-track";
   };
-  const gap = missing ? `, weeks ${checked + 1} to ${checked + missing} missing` : "";
+  const gap = notHandedIn ? `, weeks ${checked + 1} to ${checked + notHandedIn} not handed in` : "";
   return (
     <div
       role="img"
@@ -46,8 +46,8 @@ export function WeekSquares({ checked, missing }: { checked: number; missing: nu
 
 const STRIP: Record<WeekMark, { look: string; text: string }> = {
   c: { look: "bg-green", text: "checked" },
-  h: { look: "border-2 border-green bg-white", text: "handed in" },
-  m: { look: "bg-track", text: "missing" },
+  h: { look: "border-2 border-green bg-white", text: "waiting for the leader" },
+  m: { look: "bg-track", text: "not handed in" },
 };
 
 export function WeekStripMark({ mark }: { mark: WeekMark }) {
@@ -55,11 +55,15 @@ export function WeekStripMark({ mark }: { mark: WeekMark }) {
 }
 
 /** The weeks so far, one mark for each, in a leader's list. */
-export function WeekStrip({ marks }: { marks: WeekMark[] }) {
-  const checked = marks.filter((mark) => mark === "c").length;
+export function WeekStrip({ weeks }: { weeks: string }) {
+  const { checked, waiting, notHandedIn } = countWeeks(weeks);
   return (
-    <span role="img" aria-label={`${checked} of ${marks.length} weeks checked`} className="flex gap-[3px]">
-      {marks.map((mark, i) => (
+    <span
+      role="img"
+      aria-label={`${checked} weeks checked, ${waiting} waiting for the leader, ${notHandedIn} not handed in`}
+      className="flex gap-[3px]"
+    >
+      {readWeeks(weeks).map((mark, i) => (
         <span
           key={i}
           title={`Week ${i + 1}: ${STRIP[mark].text}`}

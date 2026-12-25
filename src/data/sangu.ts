@@ -10,7 +10,7 @@ export type Participant = {
   skill: string;
   physical: string;
   service: string;
-  /** One letter for each week: c is checked, h handed in, m missing. */
+  /** One letter for each week: c is checked, h is handed in and waits for the leader, m is not handed in. */
   weeks: string;
 };
 

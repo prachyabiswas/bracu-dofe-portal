@@ -4,14 +4,15 @@ import { MATI_TA_BATCH, SILVER, TARC } from "@/data/programme";
 import { moneyFor, moneyForAll } from "@/lib/finance";
 import { taka } from "@/lib/format";
 import { programmeTotals } from "@/lib/programme";
+import { countUnchecked } from "@/lib/progress";
 
 export type Report = {
   id: string;
   title: string;
   reader: string;
   subtitle: string;
-  columns: [string, string, string];
-  rows: [string, string, string][];
+  columns: string[];
+  rows: string[][];
   note?: string;
 };
 
@@ -67,7 +68,7 @@ export const REPORTS: Report[] = [
     subtitle: "Camp Mati-Ta, 21 to 23 January 2027",
     columns: ["On the journey", "People", "Detail"],
     rows: [
-      ...CREW.map(({ role, people }): [string, string, string] => {
+      ...CREW.map(({ role, people }) => {
         const [name, detail = ""] = role.split(", in ");
         return [name, String(people), detail || (role === "Doctor" ? "On site throughout" : "")];
       }),
@@ -82,7 +83,7 @@ export const REPORTS: Report[] = [
     subtitle: "Approved spending to 24 December 2026",
     columns: ["Event", "Budget", "Approved"],
     rows: [
-      ...BUDGET.map((event): [string, string, string] => [
+      ...BUDGET.map((event) => [
         event.name,
         taka(event.budget),
         taka(moneyFor(event, EXPENSES, isApproved).approved),
@@ -96,7 +97,10 @@ export const REPORTS: Report[] = [
     title: "Award Leader summary",
     reader: "For thanking and for helping leaders",
     subtitle: "Bronze at TARC, Fall 2026",
-    columns: ["Leader", "Logs to check", "Answers in"],
-    rows: TARC.groups.map((group) => [group.leader, String(group.logsToCheck), group.answersIn]),
+    columns: ["Leader", "Weeks waiting for the leader", "Weeks not handed in", "Answers in"],
+    rows: TARC.groups.map((group) => {
+      const { waiting, notHandedIn } = countUnchecked(group.weeks, TARC.weekNow);
+      return [group.leader, String(waiting), String(notHandedIn), group.answersIn];
+    }),
   },
 ];

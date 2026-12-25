@@ -9,9 +9,9 @@ import { WeekStrip, WeekStripMark } from "@/components/ui/weeks";
 import { TARC } from "@/data/programme";
 import { recordAddress } from "@/data/records";
 import { SANGU, SANGU_PEOPLE, SANGU_TASKS, type Participant } from "@/data/sangu";
-import { readWeeks, statusOf, weeksChecked, type Status } from "@/lib/progress";
+import { countWeeks, statusOf, type Status } from "@/lib/progress";
 
-type Filter = "all" | "behind" | "handed-in";
+type Filter = "all" | "behind" | "waiting";
 
 const SHOWN_FIRST = 12;
 
@@ -37,14 +37,15 @@ function PeopleTable({ people }: { people: Participant[] }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [showAll, setShowAll] = useState(false);
 
-  const behind = people
-    .filter((person) => statusOf(weeksChecked(person.weeks), TARC.weekNow) !== "on-track")
-    .sort((a, b) => weeksChecked(a.weeks) - weeksChecked(b.weeks));
-  const handedIn = people.filter((person) => person.weeks.includes("h"));
-  const lists: Record<Filter, Participant[]> = {
-    all: showAll ? people : people.slice(0, SHOWN_FIRST),
+  const counted = people.map((person) => ({ ...person, ...countWeeks(person.weeks) }));
+  const behind = counted
+    .filter((person) => statusOf(person.notHandedIn) !== "on-track")
+    .sort((a, b) => b.notHandedIn - a.notHandedIn);
+  const waiting = counted.filter((person) => person.waiting > 0);
+  const lists: Record<Filter, typeof counted> = {
+    all: showAll ? counted : counted.slice(0, SHOWN_FIRST),
     behind,
-    "handed-in": handedIn,
+    waiting,
   };
 
   return (
@@ -60,7 +61,7 @@ function PeopleTable({ people }: { people: Participant[] }) {
           options={[
             { value: "all", text: `All ${people.length}` },
             { value: "behind", text: `Behind, ${behind.length}` },
-            { value: "handed-in", text: `Handed in, ${handedIn.length}` },
+            { value: "waiting", text: `Waiting for you, ${waiting.length}` },
           ]}
         />
       </div>
@@ -68,15 +69,15 @@ function PeopleTable({ people }: { people: Participant[] }) {
         className="mt-2 text-sm"
         minWidth={820}
         columns={[
-          { label: "Name", width: "18%" },
-          { label: "Skill", width: "15%" },
-          { label: "Physical Recreation", width: "15%" },
-          { label: "Voluntary Service", width: "19%" },
+          { label: "Name", width: "17%" },
+          { label: "Skill", width: "13%" },
+          { label: "Physical Recreation", width: "13%" },
+          { label: "Voluntary Service", width: "17%" },
           { label: `Weeks 1 to ${TARC.weekNow}`, width: "22%" },
-          { label: "Checked", width: "11%" },
+          { label: "Checked", width: "9%" },
+          { label: "Not handed in", width: "9%" },
         ]}
         rows={lists[filter].map((person) => {
-          const checked = weeksChecked(person.weeks);
           const address = recordAddress(person.name);
           return {
             id: person.name,
@@ -91,9 +92,12 @@ function PeopleTable({ people }: { people: Participant[] }) {
               person.skill,
               person.physical,
               person.service,
-              <WeekStrip key="weeks" marks={readWeeks(person.weeks)} />,
-              <span key="checked" className={`font-semibold whitespace-nowrap ${COUNT_COLOUR[statusOf(checked, TARC.weekNow)]}`}>
-                {checked} of {TARC.weekNow}
+              <WeekStrip key="weeks" weeks={person.weeks} />,
+              <span key="checked" className="whitespace-nowrap">
+                {person.checked} of {TARC.weekNow}
+              </span>,
+              <span key="not-handed-in" className={`font-semibold ${COUNT_COLOUR[statusOf(person.notHandedIn)]}`}>
+                {person.notHandedIn}
               </span>,
             ],
           };
@@ -103,8 +107,8 @@ function PeopleTable({ people }: { people: Participant[] }) {
         <Key
           items={[
             { mark: <WeekStripMark mark="c" />, text: "Checked" },
-            { mark: <WeekStripMark mark="h" />, text: "Handed in" },
-            { mark: <WeekStripMark mark="m" />, text: "Missing" },
+            { mark: <WeekStripMark mark="h" />, text: "Waiting for you" },
+            { mark: <WeekStripMark mark="m" />, text: "Not handed in" },
           ]}
         />
         {filter === "all" && (

@@ -1,4 +1,4 @@
-import { CERTIFICATES, MATI_TA_BATCH, SILVER, TARC, TOO_MANY_LOGS, type Group } from "@/data/programme";
+import { CERTIFICATES, MATI_TA_BATCH, SILVER, TARC, type Group } from "@/data/programme";
 import { countBehind, countPeople } from "@/lib/progress";
 
 const peopleIn = (groups: Group[]) => groups.reduce((sum, group) => sum + countPeople(group.weeks), 0);
@@ -23,7 +23,6 @@ export function programmeTotals() {
     groups,
     /** Every group has one Award Leader. */
     leaders: groups,
-    leadersBehind: [...TARC.groups, ...SILVER.groups].filter((group) => group.logsToCheck > TOO_MANY_LOGS).length,
     certificates: CERTIFICATES,
   };
 }
