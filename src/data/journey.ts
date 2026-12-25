@@ -1,3 +1,7 @@
+import { MATI_TA_BATCH } from "@/data/programme";
+import { LARGEST_JOURNEY_TEAM } from "@/data/settings";
+import { splitIntoGroups } from "@/lib/groups";
+
 export const JOURNEY = {
   name: "Camp Mati-Ta",
   batch: "Adventurous Journey for the Summer 2026 Bronze batch",
@@ -66,8 +70,10 @@ export const CAMP_DAYS = [
   },
 ];
 
+const TEAMS = splitIntoGroups(MATI_TA_BATCH.cleared, LARGEST_JOURNEY_TEAM).length;
+
 export const CREW = [
-  { role: "Participants, in 20 teams", people: 148 },
+  { role: `Participants, in ${TEAMS} teams`, people: MATI_TA_BATCH.cleared },
   { role: "Student Life", people: 7 },
   { role: "RS faculty and dorm supervisors", people: 6 },
   { role: "Student volunteers", people: 3 },

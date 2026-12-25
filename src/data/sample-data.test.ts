@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { APPROVALS, BUDGET, EXPENSES, REVIEWS } from "@/data/finance";
-import { CREW, JOURNEY, MEDICAL_NOTES, TO_CHASE } from "@/data/journey";
+import { CREW, JOURNEY, MEDICAL_NOTES, TEAM_4, TO_CHASE } from "@/data/journey";
 import { INVITE_LISTS, MEETINGS } from "@/data/meetings";
 import { SENT_MESSAGES } from "@/data/messages";
 import { ME } from "@/data/my-award";
@@ -10,6 +10,8 @@ import { RECORDS } from "@/data/records";
 import { REPORTS } from "@/data/reports";
 import { REQUESTS } from "@/data/requests";
 import { SANGU_LOGS, SANGU_PEOPLE } from "@/data/sangu";
+import { LARGEST_JOURNEY_TEAM } from "@/data/settings";
+import { splitIntoGroups } from "@/lib/groups";
 import { programmeTotals } from "@/lib/programme";
 import { countPeople, countUnchecked, countWeeks, weeksNotHandedIn } from "@/lib/progress";
 
@@ -89,6 +91,15 @@ describe("the sample data agrees with itself", () => {
     expect(MEETINGS.filter((meeting) => meeting.camp).every((meeting) => meeting.invited === seats)).toBe(true);
     expect(MEDICAL_NOTES.reduce((sum, note) => sum + note.people, 0)).toBeLessThan(seats);
     expect(COMING_UP.some((event) => event.detail.includes(`${seats - MATI_TA_BATCH.cleared} staff`))).toBe(true);
+  });
+
+  it("makes 22 teams for the journey, because a team has four to seven people", () => {
+    const teams = splitIntoGroups(MATI_TA_BATCH.cleared, LARGEST_JOURNEY_TEAM);
+    expect(teams).toHaveLength(22);
+    expect(Math.max(...teams)).toBe(7);
+    expect(Math.min(...teams)).toBeGreaterThanOrEqual(4);
+    expect(CREW[0].role).toBe("Participants, in 22 teams");
+    expect(TEAM_4).toHaveLength(teams[3]);
   });
 
   it("never has more replies, or more readers, than people", () => {

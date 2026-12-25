@@ -34,3 +34,6 @@ export const EXPENSE_RULES: ExpenseRules = {
   mayApproveOwn: false,
   overBudgetNeedsBoth: true,
 };
+
+/** The most people in one team on the Adventurous Journey. Eight are possible only where people travel in pairs. */
+export const LARGEST_JOURNEY_TEAM = 7;
