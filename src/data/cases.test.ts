@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import { APPROVALS, BUDGET, EXPENSES, REVIEWS } from "@/data/finance";
 import { AUDIENCES } from "@/data/messages";
 import { TARC, TODAY } from "@/data/programme";
+import { REPORTS } from "@/data/reports";
 import { REQUESTS, REQUESTS_TODAY } from "@/data/requests";
 import { SIGNED_IN } from "@/data/roles";
 import { EXPENSE_RULES, REQUEST_RULES } from "@/data/settings";
 import { reach } from "@/lib/audience";
+import { toCsv } from "@/lib/csv";
 import { approvedIn, moneyFor, moneyForAll, reviewExpenses, type Approval } from "@/lib/finance";
 import { countBehind, countPeople, countUnchecked } from "@/lib/progress";
 import { decisionOf, standingOf, stepsOf, withStep, type AwardRequest, type Handover } from "@/lib/requests";
@@ -155,5 +157,14 @@ describe("7. An expense that the Head asked for", () => {
 
   it("can be approved by the Co-Head", () => {
     expect(afterYes({ expenseId: "backdrop", by: "Co-Head" }).backdrop.state).toBe("approved");
+  });
+});
+
+describe("8. A name such as =1+1", () => {
+  it("has a tab in front in the Excel download, which makes it text", () => {
+    const attendance = REPORTS.find((report) => report.id === "attendance-sheet")!;
+    const file = toCsv([attendance.columns, ["=1+1", "Teesta", ""], ...attendance.rows]);
+    expect(file.split("\r\n")[1]).toBe('"\t=1+1",Teesta,');
+    expect(file).not.toMatch(/(^|[,\n])"?[=+@-]/);
   });
 });
